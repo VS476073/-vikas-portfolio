@@ -1,81 +1,63 @@
 "use client";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
-import { Github, ExternalLink, Eye } from "lucide-react";
+import { Github } from "lucide-react";
 
-const projects = [
+interface Project {
+  id: number;
+  title: string;
+  period: string;
+  description: string;
+  github?: string;
+  tech: string[];
+  category: "work" | "personal" | "college";
+}
+
+const projects: Project[] = [
   {
     id: 1,
-    title: "E-Commerce Platform",
-    description: "A full-stack e-commerce solution with React, Node.js, and MongoDB. Features include user authentication, payment processing, and admin dashboard.",
-    image: "/api/placeholder/400/250",
-    github: "https://github.com/vikassaini/ecommerce-platform",
-    live: "https://ecommerce-demo.com",
-    tech: ["React", "Node.js", "MongoDB", "Stripe", "Redux"],
-    category: "fullstack",
+    title: "CoolR Group",
+    period: "Aug 2022 – Present · Spraxa Solutions",
+    description: "Point-of-sale camera and SaaS solution that helps consumer goods companies with sales execution.",
+    tech: ["C#", ".NET Framework", "React.js", "Node.js", "Azure Functions", "Azure Service Bus", "SQL Server", "PostgreSQL", "Elasticsearch"],
+    category: "work",
   },
   {
     id: 2,
-    title: "AI Chat Application",
-    description: "Real-time chat application with AI-powered responses using OpenAI API. Built with Next.js and WebSocket for instant messaging.",
-    image: "/api/placeholder/400/250",
-    github: "https://github.com/vikassaini/ai-chat-app",
-    live: "https://ai-chat-demo.com",
-    tech: ["Next.js", "OpenAI", "WebSocket", "TypeScript", "Tailwind"],
-    category: "frontend",
+    title: "Portfolio Website",
+    period: "Personal project",
+    description: "This website, with animated sections, a dark mode and a responsive layout.",
+    github: "https://github.com/VS476073/-vikas-portfolio",
+    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
+    category: "personal",
   },
   {
     id: 3,
-    title: "Task Management System",
-    description: "Collaborative task management tool with real-time updates, drag-and-drop functionality, and team collaboration features.",
-    image: "/api/placeholder/400/250",
-    github: "https://github.com/vikassaini/task-manager",
-    live: "https://task-manager-demo.com",
-    tech: ["Vue.js", "Firebase", "Vuex", "Vuetify", "PWA"],
-    category: "frontend",
+    title: "College Management System",
+    period: "College project",
+    description: "Built during my B.Tech, alongside .NET training at Ducat, Ghaziabad.",
+    tech: ["ASP.NET", "MVC"],
+    category: "college",
   },
   {
     id: 4,
-    title: "REST API Service",
-    description: "Scalable REST API built with Express.js and PostgreSQL. Includes authentication, rate limiting, and comprehensive documentation.",
-    image: "/api/placeholder/400/250",
-    github: "https://github.com/vikassaini/rest-api",
-    live: "https://api-docs-demo.com",
-    tech: ["Express.js", "PostgreSQL", "JWT", "Swagger", "Docker"],
-    category: "backend",
-  },
-  {
-    id: 5,
-    title: "Portfolio Website",
-    description: "Modern portfolio website with interactive animations, dark mode, and responsive design. Built with Next.js and Framer Motion.",
-    image: "/api/placeholder/400/250",
-    github: "https://github.com/vikassaini/portfolio",
-    live: "https://vikassaini.dev",
-    tech: ["Next.js", "Framer Motion", "TypeScript", "Tailwind CSS"],
-    category: "frontend",
-  },
-  {
-    id: 6,
-    title: "Data Analytics Dashboard",
-    description: "Interactive dashboard for data visualization with charts, filters, and real-time data updates. Built with React and D3.js.",
-    image: "/api/placeholder/400/250",
-    github: "https://github.com/vikassaini/analytics-dashboard",
-    live: "https://analytics-demo.com",
-    tech: ["React", "D3.js", "Chart.js", "Python", "FastAPI"],
-    category: "fullstack",
+    title: "Bank Management System",
+    period: "College project",
+    description: "Built during my B.Tech, alongside .NET training at Ducat, Ghaziabad.",
+    tech: ["ASP.NET", "MVC"],
+    category: "college",
   },
 ];
 
 const categories = [
   { key: "all", label: "All Projects" },
-  { key: "frontend", label: "Frontend" },
-  { key: "backend", label: "Backend" },
-  { key: "fullstack", label: "Full Stack" },
+  { key: "work", label: "Work" },
+  { key: "personal", label: "Personal" },
+  { key: "college", label: "College" },
 ];
 
 export default function ProjectsSection() {
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [hoveredProject, setHoveredProject] = useState<number | null>(null);
 
   const filteredProjects = projects.filter(
     (project) => selectedCategory === "all" || project.category === selectedCategory
@@ -93,7 +75,7 @@ export default function ProjectsSection() {
           My Projects
         </h2>
         <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-          Explore my latest work and creative solutions
+          Work, personal and college projects
         </p>
       </motion.div>
 
@@ -120,10 +102,7 @@ export default function ProjectsSection() {
       </motion.div>
 
       {/* Projects Grid */}
-      <motion.div
-        layout
-        className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
-      >
+      <motion.div layout className="grid md:grid-cols-2 gap-8">
         <AnimatePresence>
           {filteredProjects.map((project, index) => (
             <motion.div
@@ -133,65 +112,29 @@ export default function ProjectsSection() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.3, delay: index * 0.1 }}
-              className="group relative bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-200 dark:border-gray-700"
-              onMouseEnter={() => setHoveredProject(project.id)}
-              onMouseLeave={() => setHoveredProject(null)}
+              className="group flex flex-col bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-200 dark:border-gray-700"
             >
-              {/* Project Image */}
-              <div className="relative h-48 bg-gradient-to-br from-blue-500 to-purple-600 overflow-hidden">
-                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors" />
+              <div className="relative h-32 bg-gradient-to-br from-blue-500 to-purple-600">
+                <div className="absolute inset-0 bg-black/20" />
                 <div className="absolute inset-0 flex items-center justify-center text-white text-6xl font-bold opacity-20">
                   {project.title.charAt(0)}
                 </div>
-                
-                {/* Hover Overlay */}
-                <AnimatePresence>
-                  {hoveredProject === project.id && (
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="absolute inset-0 bg-black/60 flex items-center justify-center gap-4"
-                    >
-                      <motion.a
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-3 bg-white/20 rounded-full hover:bg-white/30 transition-colors"
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                      >
-                        <Github className="w-6 h-6 text-white" />
-                      </motion.a>
-                      <motion.a
-                        href={project.live}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-3 bg-white/20 rounded-full hover:bg-white/30 transition-colors"
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                      >
-                        <ExternalLink className="w-6 h-6 text-white" />
-                      </motion.a>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
               </div>
 
-              {/* Project Content */}
-              <div className="p-6">
-                <h3 className="text-xl font-bold mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              <div className="p-6 flex flex-col flex-1">
+                <h3 className="text-xl font-bold mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                   {project.title}
                 </h3>
-                <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-3">
+                <p className="text-sm font-medium text-cyan-700 dark:text-cyan-400 mb-2">{project.period}</p>
+                <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">
                   {project.description}
                 </p>
-                
+
                 {/* Tech Stack */}
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {project.tech.map((tech, techIndex) => (
+                <div className="flex flex-wrap gap-2">
+                  {project.tech.map((tech) => (
                     <span
-                      key={techIndex}
+                      key={tech}
                       className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 rounded text-xs font-medium"
                     >
                       {tech}
@@ -199,27 +142,17 @@ export default function ProjectsSection() {
                   ))}
                 </div>
 
-                {/* Action Buttons */}
-                <div className="flex gap-2">
+                {project.github && (
                   <a
                     href={project.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm font-medium"
+                    className="mt-5 flex items-center justify-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm font-medium"
                   >
                     <Github className="w-4 h-4" />
                     Code
                   </a>
-                  <a
-                    href={project.live}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-                  >
-                    <Eye className="w-4 h-4" />
-                    Live Demo
-                  </a>
-                </div>
+                )}
               </div>
             </motion.div>
           ))}
@@ -227,4 +160,4 @@ export default function ProjectsSection() {
       </motion.div>
     </div>
   );
-} 
+}
