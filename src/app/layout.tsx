@@ -17,7 +17,8 @@ const geistMono = Geist_Mono({
 
 export const metadata = {
   title: "Vikas Saini - Portfolio",
-  description: "Full-Stack Developer & Creative Problem Solver",
+  description:
+    "Vikas Saini is a Web Developer at Spraxa Solutions in Ghaziabad, India, working with C#, .NET, React, Node.js and Azure.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

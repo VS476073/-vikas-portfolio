@@ -3,13 +3,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useEffect } from "react";
 import { Home, User, Code2, Cpu, BookOpen, Mail } from "lucide-react";
 import { useTabContext } from "./TabContext";
+import { blogPosts } from "./sections/BlogSection";
 
 const tabs = [
   { key: "home",     label: "Home",     icon: Home },
   { key: "about",    label: "About",    icon: User },
   { key: "projects", label: "Projects", icon: Code2 },
   { key: "skills",   label: "Skills",   icon: Cpu },
-  { key: "blog",     label: "Blog",     icon: BookOpen },
+  ...(blogPosts.length > 0 ? [{ key: "blog", label: "Blog", icon: BookOpen }] : []),
   { key: "contact",  label: "Contact",  icon: Mail },
 ];
 

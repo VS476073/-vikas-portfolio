@@ -3,172 +3,25 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { Calendar, Clock, ArrowRight, ArrowLeft } from "lucide-react";
 
-const blogPosts = [
-  {
-    id: 1,
-    title: "Building Modern Web Applications with Next.js 15",
-    excerpt: "Explore the latest features in Next.js 15 and how they can improve your development workflow. Learn about the new app router, server components, and performance optimizations.",
-    content: `
-# Building Modern Web Applications with Next.js 15
-
-Next.js 15 brings exciting new features that make building modern web applications faster and more efficient than ever before.
-
-## Key Features
-
-### 1. Improved App Router
-The app router has been significantly enhanced with better performance and developer experience.
-
-### 2. Server Components
-Server components allow you to write components that run on the server, reducing client-side JavaScript.
-
-### 3. Performance Optimizations
-Automatic code splitting, image optimization, and more out-of-the-box optimizations.
-
-## Getting Started
-
-\`\`\`bash
-npx create-next-app@latest my-app --typescript --tailwind --app
-\`\`\`
-
-This will create a new Next.js 15 project with TypeScript and Tailwind CSS configured.
-    `,
-    date: "2024-01-15",
-    readTime: "5 min read",
-    category: "Frontend",
-    tags: ["Next.js", "React", "TypeScript"],
-  },
-  {
-    id: 2,
-    title: "Mastering TypeScript: Advanced Patterns and Best Practices",
-    excerpt: "Dive deep into TypeScript advanced features including generics, utility types, decorators, and design patterns that will make your code more robust and maintainable.",
-    content: `
-# Mastering TypeScript: Advanced Patterns and Best Practices
-
-TypeScript has become the standard for building scalable JavaScript applications. Let's explore advanced patterns.
-
-## Advanced Generics
-
-\`\`\`typescript
-function createArray<T>(length: number, value: T): T[] {
-  return Array(length).fill(value);
-}
-
-const stringArray = createArray<string>(3, "hello");
-const numberArray = createArray<number>(3, 42);
-\`\`\`
-
-## Utility Types
-
-TypeScript provides powerful utility types that help transform existing types:
-
-\`\`\`typescript
-interface User {
+interface BlogPost {
   id: number;
-  name: string;
-  email: string;
-  password: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  date: string;
+  readTime: string;
+  category: string;
+  tags: string[];
 }
 
-type PublicUser = Omit<User, 'password'>;
-type PartialUser = Partial<User>;
-type RequiredUser = Required<User>;
-\`\`\`
-    `,
-    date: "2024-01-10",
-    readTime: "8 min read",
-    category: "TypeScript",
-    tags: ["TypeScript", "JavaScript", "Programming"],
-  },
-  {
-    id: 3,
-    title: "The Future of Web Development: AI-Powered Tools",
-    excerpt: "Discover how AI is revolutionizing web development with tools like GitHub Copilot, automated testing, and intelligent code generation that boost productivity.",
-    content: `
-# The Future of Web Development: AI-Powered Tools
-
-Artificial Intelligence is transforming how we write, test, and maintain code. Let's explore the current state and future possibilities.
-
-## Current AI Tools
-
-### 1. GitHub Copilot
-AI-powered code completion that understands context and suggests entire functions.
-
-### 2. Automated Testing
-AI can generate test cases and identify potential bugs before they reach production.
-
-### 3. Code Review
-AI assistants can review code for best practices, security vulnerabilities, and performance issues.
-
-## Benefits
-
-- **Increased Productivity**: Write code faster with intelligent suggestions
-- **Better Code Quality**: AI can catch common mistakes and suggest improvements
-- **Learning Tool**: Great for learning new frameworks and patterns
-
-## The Future
-
-As AI continues to evolve, we can expect:
-- More sophisticated code generation
-- Automated debugging and optimization
-- Intelligent project scaffolding
-- Real-time code analysis and suggestions
-    `,
-    date: "2024-01-05",
-    readTime: "6 min read",
-    category: "AI",
-    tags: ["AI", "Development", "Future"],
-  },
-  {
-    id: 4,
-    title: "Optimizing React Performance: A Comprehensive Guide",
-    excerpt: "Learn advanced techniques for optimizing React applications including memoization, code splitting, lazy loading, and performance monitoring tools.",
-    content: `
-# Optimizing React Performance: A Comprehensive Guide
-
-Performance optimization is crucial for providing a great user experience. Let's explore React optimization techniques.
-
-## React.memo and useMemo
-
-\`\`\`jsx
-const ExpensiveComponent = React.memo(({ data }) => {
-  const processedData = useMemo(() => {
-    return data.map(item => item * 2);
-  }, [data]);
-
-  return <div>{processedData.join(', ')}</div>;
-});
-\`\`\`
-
-## Code Splitting
-
-\`\`\`jsx
-const LazyComponent = lazy(() => import('./HeavyComponent'));
-
-function App() {
-  return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <LazyComponent />
-    </Suspense>
-  );
-}
-\`\`\`
-
-## Performance Monitoring
-
-Use React DevTools Profiler to identify performance bottlenecks and optimize accordingly.
-    `,
-    date: "2023-12-28",
-    readTime: "7 min read",
-    category: "React",
-    tags: ["React", "Performance", "Optimization"],
-  },
-];
+// The Blog tab stays hidden until this list has a post (see TabNav.tsx).
+export const blogPosts: BlogPost[] = [];
 
 const postsPerPage = 3;
 
 export default function BlogSection() {
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedPost, setSelectedPost] = useState<typeof blogPosts[0] | null>(null);
+  const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
 
   const totalPages = Math.ceil(blogPosts.length / postsPerPage);
   const startIndex = (currentPage - 1) * postsPerPage;

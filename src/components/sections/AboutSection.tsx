@@ -3,43 +3,22 @@ import { motion } from "framer-motion";
 
 const timeline = [
   {
-    year: "2023 – Present",
-    title: "Senior Full-Stack Developer",
-    company: "Tech Innovations Inc.",
-    description: "Leading development of scalable web applications using React, Node.js, and cloud technologies.",
+    year: "Aug 2021 – Present",
+    title: "Web Developer",
+    company: "Spraxa Solutions Pvt Ltd",
+    description: "Full-time web development with C#, .NET, React, Node.js, SQL Server, PostgreSQL and Azure Functions. Working on the CoolR Group project since August 2022.",
   },
   {
-    year: "2021 – 2023",
-    title: "Full-Stack Developer",
-    company: "Digital Solutions Co.",
-    description: "Built and maintained multiple client projects with focus on performance and user experience.",
-  },
-  {
-    year: "2019 – 2021",
-    title: "Frontend Developer",
-    company: "Startup Studio",
-    description: "Developed responsive web applications and collaborated with design teams on UI/UX improvements.",
-  },
-  {
-    year: "2018 – 2019",
-    title: "Junior Developer",
-    company: "Web Agency",
-    description: "Started career building websites and learning modern web development practices.",
+    year: "2016 – 2020",
+    title: "B.Tech, Computer Science Engineering",
+    company: "Dr. A.P.J. Abdul Kalam Technical University",
+    description: "Completed .NET training at Ducat, Ghaziabad alongside the degree, and built a College Management System and a Bank Management System with ASP.NET and MVC.",
   },
 ];
 
-const funFacts = [
-  "🎯 Built 50+ web applications",
-  "☕ Fuelled by coffee (lots of it)",
-  "🚀 Deployed to production 200+ times",
-  "🎮 Loves gaming and problem-solving",
-  "📚 Reads 2 tech books per month",
-  "🌍 Worked with clients from 15+ countries",
-];
-
-const devTools = [
-  "VS Code", "Git", "Docker", "Postman", "Figma",
-  "Chrome DevTools", "npm", "Webpack", "ESLint", "Jest",
+const coreStack = [
+  "C#", ".NET Framework", "React.js", "Node.js", "Azure Functions",
+  "Azure Service Bus", "Microsoft SQL Server", "PostgreSQL", "Elasticsearch",
 ];
 
 export default function AboutSection() {
@@ -54,7 +33,7 @@ export default function AboutSection() {
         </h2>
         {/* slate-600 / slate-400 */}
         <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-          Passionate developer with 5+ years of experience crafting innovative digital solutions
+          Web Developer with 5+ years of experience at Spraxa Solutions
         </p>
       </motion.div>
 
@@ -82,7 +61,7 @@ export default function AboutSection() {
           </div>
           <div className="ml-5">
             <span className="text-[#50fa7b]">role</span><span className="text-[#6272a4]">: </span>
-            <span className="text-[#f1fa8c]">&quot;Full-Stack Developer&quot;</span><span className="text-[#6272a4]">,</span>
+            <span className="text-[#f1fa8c]">&quot;Web Developer&quot;</span><span className="text-[#6272a4]">,</span>
           </div>
           <div className="ml-5">
             <span className="text-[#50fa7b]">email</span><span className="text-[#6272a4]">: </span>
@@ -92,9 +71,9 @@ export default function AboutSection() {
             <span className="text-[#50fa7b]">stack</span><span className="text-[#6272a4]">: </span>
             <span className="text-[#f8f8f2]">[</span>
             <span className="text-[#f1fa8c]">&quot;React&quot;</span><span className="text-[#6272a4]">, </span>
-            <span className="text-[#f1fa8c]">&quot;Next.js&quot;</span><span className="text-[#6272a4]">, </span>
+            <span className="text-[#f1fa8c]">&quot;C#&quot;</span><span className="text-[#6272a4]">, </span>
             <span className="text-[#f1fa8c]">&quot;Node.js&quot;</span><span className="text-[#6272a4]">, </span>
-            <span className="text-[#f1fa8c]">&quot;TypeScript&quot;</span>
+            <span className="text-[#f1fa8c]">&quot;Azure&quot;</span>
             <span className="text-[#f8f8f2]">]</span><span className="text-[#6272a4]">,</span>
           </div>
           <div className="ml-5">
@@ -102,8 +81,8 @@ export default function AboutSection() {
             <span className="text-[#ffb86c]">true</span><span className="text-[#6272a4]">,</span>
           </div>
           <div className="ml-5">
-            <span className="text-[#50fa7b]">passion</span><span className="text-[#6272a4]">: </span>
-            <span className="text-[#f1fa8c]">&quot;Building things people love&quot;</span>
+            <span className="text-[#50fa7b]">location</span><span className="text-[#6272a4]">: </span>
+            <span className="text-[#f1fa8c]">&quot;Ghaziabad, Uttar Pradesh&quot;</span>
           </div>
           <div><span className="text-[#f8f8f2]">{"}"}</span><span className="text-[#6272a4]">;</span></div>
         </div>
@@ -126,31 +105,15 @@ export default function AboutSection() {
             {/* slate-900 / slate-100 */}
             <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">Vikas Saini</h3>
             {/* slate-600 / slate-400 */}
-            <p className="text-slate-600 dark:text-slate-400 text-sm mt-1">Full-Stack Developer · India 🇮🇳</p>
+            <p className="text-slate-600 dark:text-slate-400 text-sm mt-1">Web Developer · Ghaziabad, India 🇮🇳</p>
           </div>
 
           <div className="space-y-5">
             <div>
               {/* slate-700 / slate-300 for section labels */}
-              <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-3">Fun Facts</h4>
-              <div className="space-y-1.5">
-                {funFacts.map((fact, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, x: -15 }} animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 + i * 0.07 }}
-                    className="text-sm text-slate-600 dark:text-slate-400"
-                  >
-                    {fact}
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-3">Tools I Love</h4>
+              <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-3">Core Stack</h4>
               <div className="flex flex-wrap gap-2">
-                {devTools.map((tool, i) => (
+                {coreStack.map((tool, i) => (
                   <motion.span
                     key={i}
                     initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
@@ -172,7 +135,7 @@ export default function AboutSection() {
         <motion.div
           initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.4 }}
         >
-          <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-7">Career Timeline</h3>
+          <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-7">Experience & Education</h3>
           {timeline.map((item, i) => (
             <motion.div
               key={i}

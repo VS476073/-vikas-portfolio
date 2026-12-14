@@ -1,14 +1,13 @@
 "use client";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { ArrowRight, Mail, GitBranch, Star, Code2 } from "lucide-react";
+import { ArrowRight, Mail, GraduationCap, Code2 } from "lucide-react";
 import { useTabContext } from "../TabContext";
 
 const roles = [
-  "Full-Stack Developer",
-  "React & Next.js Expert",
-  "Creative Problem Solver",
-  "Open Source Contributor",
+  "Web Developer",
+  "C# & .NET Developer",
+  "React Developer",
 ];
 
 function useTypewriter(words: string[]) {
@@ -61,16 +60,19 @@ const codeLines: (Token[] | null)[] = [
   [{ t: "keyword", v: "interface " }, { t: "type", v: "Developer " }, { t: "punct", v: "{" }],
   [{ t: "punct", v: "  " }, { t: "property", v: "name" }, { t: "punct", v: ": " }, { t: "type", v: "string" }, { t: "punct", v: ";" }],
   [{ t: "punct", v: "  " }, { t: "property", v: "role" }, { t: "punct", v: ": " }, { t: "type", v: "string" }, { t: "punct", v: ";" }],
+  [{ t: "punct", v: "  " }, { t: "property", v: "experience" }, { t: "punct", v: ": " }, { t: "type", v: "string" }, { t: "punct", v: ";" }],
   [{ t: "punct", v: "  " }, { t: "property", v: "available" }, { t: "punct", v: ": " }, { t: "type", v: "boolean" }, { t: "punct", v: ";" }],
+  [{ t: "punct", v: "  " }, { t: "property", v: "location" }, { t: "punct", v: ": " }, { t: "type", v: "string" }, { t: "punct", v: ";" }],
+  [{ t: "punct", v: "  " }, { t: "property", v: "company" }, { t: "punct", v: ": " }, { t: "type", v: "string" }, { t: "punct", v: ";" }],
   [{ t: "punct", v: "}" }],
   null,
   [{ t: "keyword", v: "const " }, { t: "variable", v: "vikasSaini" }, { t: "punct", v: ": " }, { t: "type", v: "Developer" }, { t: "punct", v: " = {" }],
   [{ t: "punct", v: "  " }, { t: "property", v: "name" }, { t: "punct", v: ": " }, { t: "string", v: '"Vikas Saini"' }, { t: "punct", v: "," }],
-  [{ t: "punct", v: "  " }, { t: "property", v: "role" }, { t: "punct", v: ": " }, { t: "string", v: '"Full-Stack Dev"' }, { t: "punct", v: "," }],
+  [{ t: "punct", v: "  " }, { t: "property", v: "role" }, { t: "punct", v: ": " }, { t: "string", v: '"Web Developer"' }, { t: "punct", v: "," }],
   [{ t: "punct", v: "  " }, { t: "property", v: "experience" }, { t: "punct", v: ": " }, { t: "string", v: '"5+ years"' }, { t: "punct", v: "," }],
   [{ t: "punct", v: "  " }, { t: "property", v: "available" }, { t: "punct", v: ": " }, { t: "boolean", v: "true" }, { t: "punct", v: "," }],
   [{ t: "punct", v: "  " }, { t: "property", v: "location" }, { t: "punct", v: ": " }, { t: "string", v: '"India 🇮🇳"' }, { t: "punct", v: "," }],
-  [{ t: "punct", v: "  " }, { t: "property", v: "coffee" }, { t: "punct", v: ": " }, { t: "string", v: '"☕ × ∞"' }],
+  [{ t: "punct", v: "  " }, { t: "property", v: "company" }, { t: "punct", v: ": " }, { t: "string", v: '"Spraxa Solutions"' }],
   [{ t: "punct", v: "};" }],
   null,
   [{ t: "keyword", v: "export default " }, { t: "variable", v: "vikasSaini" }, { t: "punct", v: ";" }],
@@ -136,8 +138,8 @@ export default function HomeSection() {
             className="text-slate-600 dark:text-slate-400 leading-relaxed max-w-md text-[15px]"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }}
           >
-            Passionate about building scalable, performant web applications.
-            I turn complex ideas into elegant, user-loved code.
+            I build web applications at Spraxa Solutions, working with C#, .NET,
+            React, Node.js and Azure.
           </motion.p>
 
           {/* Tech pills */}
@@ -145,7 +147,7 @@ export default function HomeSection() {
             className="flex flex-wrap gap-2"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55 }}
           >
-            {["React", "Next.js", "TypeScript", "Node.js", "Python"].map((tech) => (
+            {["C#", ".NET", "React", "Node.js", "Azure", "PostgreSQL"].map((tech) => (
               <span
                 key={tech}
                 className="px-3 py-1 text-xs font-mono font-semibold
@@ -217,9 +219,8 @@ export default function HomeSection() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.85 }}
           >
             {[
-              { icon: Code2,     value: "5+",  label: "Years Exp." },
-              { icon: GitBranch, value: "50+", label: "Projects" },
-              { icon: Star,      value: "15+", label: "Clients" },
+              { icon: Code2,         value: "5+",     label: "Years Exp." },
+              { icon: GraduationCap, value: "B.Tech", label: "Computer Science" },
             ].map(({ icon: Icon, value, label }) => (
               <div key={label} className="flex items-center gap-2.5">
                 {/* cyan-600 on light, cyan-400 on dark */}
@@ -293,7 +294,7 @@ export default function HomeSection() {
                 <span className="w-2 h-2 rounded-full bg-[#50fa7b] inline-block" />
                 TypeScript
               </span>
-              <span>UTF-8 · LF · Ln 18, Col 26</span>
+              <span>UTF-8 · LF · Ln 21, Col 27</span>
             </div>
           </div>
         </motion.div>

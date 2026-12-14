@@ -1,26 +1,22 @@
 "use client";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { Mail, Phone, MapPin, Github, Linkedin, Twitter, Download, Send } from "lucide-react";
+import { Mail, Phone, MapPin, Github, Linkedin, Send } from "lucide-react";
+
+const contactEmail = "vs476073@gmail.com";
 
 const socialLinks = [
   {
     name: "GitHub",
-    url: "https://github.com/vikassaini",
+    url: "https://github.com/VS476073",
     icon: Github,
     color: "hover:text-gray-900 dark:hover:text-white",
   },
   {
     name: "LinkedIn",
-    url: "https://linkedin.com/in/vikassaini",
+    url: "https://www.linkedin.com/in/vikas-saini-918598175",
     icon: Linkedin,
     color: "hover:text-blue-600",
-  },
-  {
-    name: "Twitter",
-    url: "https://twitter.com/vikassaini",
-    icon: Twitter,
-    color: "hover:text-blue-400",
   },
 ];
 
@@ -28,20 +24,20 @@ const contactInfo = [
   {
     icon: Mail,
     label: "Email",
-    value: "vs476073@gmail.com",
-    href: "mailto:vs476073@gmail.com",
+    value: contactEmail,
+    href: `mailto:${contactEmail}`,
   },
   {
     icon: Phone,
     label: "Phone",
     value: "+91 9105078188",
-    href: "tel:+91 9105078188",
+    href: "tel:+919105078188",
   },
   {
     icon: MapPin,
     label: "Location",
-    value: "Manauli, Muradnagar, Uttar Pradesh 201206",
-    href: "#",
+    value: "Ghaziabad, Uttar Pradesh, India",
+    href: undefined,
   },
 ];
 
@@ -53,8 +49,7 @@ export default function ContactSection() {
     message: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [emailOpened, setEmailOpened] = useState(false);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -83,24 +78,18 @@ export default function ContactSection() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // The site has no backend, so the form hands the message to the visitor's own email app.
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) return;
 
-    setIsSubmitting(true);
-    
-    // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    setIsSubmitting(false);
-    setIsSubmitted(true);
-    
-    // Reset form
-    setFormData({ name: "", email: "", subject: "", message: "" });
-    
-    // Reset success message after 5 seconds
-    setTimeout(() => setIsSubmitted(false), 5000);
+    const subject = encodeURIComponent(formData.subject);
+    const body = encodeURIComponent(
+      `${formData.message}\n\n${formData.name}\n${formData.email}`
+    );
+    window.location.href = `mailto:${contactEmail}?subject=${subject}&body=${body}`;
+    setEmailOpened(true);
   };
 
   const handleInputChange = (field: string, value: string) => {
@@ -122,7 +111,7 @@ export default function ContactSection() {
           Get In Touch
         </h2>
         <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-          Let&apos;s work together! I&apos;m always open to discussing new projects, creative ideas, or opportunities to be part of your visions.
+          Have a question or a project to discuss? Send me a message.
         </p>
       </motion.div>
 
@@ -137,7 +126,7 @@ export default function ContactSection() {
           <div>
             <h3 className="text-2xl font-bold mb-6">Let&apos;s Connect</h3>
             <p className="text-gray-600 dark:text-gray-300 mb-8">
-              I&apos;m passionate about creating innovative digital solutions. Whether you have a project in mind or just want to chat about technology, I&apos;d love to hear from you.
+              Email is the best way to reach me. You can also find me on LinkedIn and GitHub.
             </p>
           </div>
 
@@ -185,22 +174,6 @@ export default function ContactSection() {
               ))}
             </div>
           </div>
-
-          {/* Resume Download */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.8 }}
-            className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-6 text-white"
-          >
-            <h4 className="text-lg font-semibold mb-2">Download Resume</h4>
-            <p className="text-blue-100 mb-4">Get a detailed overview of my experience and skills</p>
-            <div className="inline-flex items-center gap-2 px-6 py-3 bg-white/20 rounded-lg font-semibold">
-              <Download className="w-5 h-5" />
-              Resume Coming Soon
-            </div>
-            <p className="text-blue-100 text-sm mt-2">Resume will be available for download soon</p>
-          </motion.div>
         </motion.div>
 
         {/* Contact Form */}
@@ -212,13 +185,14 @@ export default function ContactSection() {
         >
           <h3 className="text-2xl font-bold mb-6">Send Message</h3>
           
-          {isSubmitted && (
+          {emailOpened && (
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="mb-6 p-4 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 rounded-lg"
+              role="status"
+              className="mb-6 p-4 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 rounded-lg"
             >
-              Thank you! Your message has been sent successfully. I&apos;ll get back to you soon.
+              Your email app should now be open with this message. Press send there to finish. If nothing opened, write to {contactEmail}.
             </motion.div>
           )}
 
@@ -309,22 +283,12 @@ export default function ContactSection() {
 
             <motion.button
               type="submit"
-              disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg font-semibold hover:shadow-lg transition-all"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >
-              {isSubmitting ? (
-                <>
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Sending...
-                </>
-              ) : (
-                <>
-                  <Send className="w-5 h-5" />
-                  Send Message
-                </>
-              )}
+              <Send className="w-5 h-5" />
+              Open in Email App
             </motion.button>
           </form>
         </motion.div>
