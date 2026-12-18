@@ -16,13 +16,13 @@ export default function Skills() {
         {skillGroups.map((group, i) => (
           <li key={group.label}>
             <Reveal delay={i * 0.08} className="h-full">
-              <article className="group flex h-full min-h-[280px] flex-col md:min-h-[340px] justify-between gap-10 rounded-3xl bg-soft p-7 transition duration-300 hover:-translate-y-1.5 hover:bg-band hover:text-white">
-                <p className="font-display text-sm font-semibold text-muted transition-colors group-hover:text-white/70">
+              <article className="group flex h-full min-h-[280px] flex-col md:min-h-[340px] justify-between gap-10 rounded-3xl bg-soft p-7 transition duration-300 hover:-translate-y-1.5 hover:bg-ink hover:text-bg">
+                <p className="font-display text-sm font-semibold text-muted transition-colors group-hover:text-bg/70">
                   {group.label}
                 </p>
                 <div>
                   <h3 className="font-display text-2xl font-bold leading-tight">{group.title}</h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-muted transition-colors group-hover:text-white/80">
+                  <p className="mt-3 text-[15px] leading-relaxed text-muted transition-colors group-hover:text-bg/80">
                     {group.blurb}
                   </p>
                   <ul className="mt-5 flex flex-wrap gap-2">
