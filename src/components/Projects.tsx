@@ -7,7 +7,7 @@ import SectionHeading from "./SectionHeading";
 
 const categoryStyle: Record<ProjectCategory, { label: string; art: string; tint: string }> = {
   work: { label: "Work", art: "bg-brand", tint: "bg-rose-200" },
-  personal: { label: "Personal", art: "bg-teal-700", tint: "bg-teal-200" },
+  personal: { label: "Personal", art: "bg-blue-600", tint: "bg-blue-200" },
   college: { label: "College", art: "bg-amber-600", tint: "bg-amber-200" },
 };
 
@@ -22,7 +22,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       transition={{ duration: 0.35, delay: index * 0.06 }}
       whileHover={{ y: -8 }}
     >
-      <article className="flex h-full flex-col overflow-hidden rounded-3xl bg-band-card text-white ring-1 ring-white/10">
+      <article className="flex h-full flex-col overflow-hidden rounded-3xl bg-band-card text-ink shadow-sm ring-1 ring-line">
         {/* Abstract browser illustration: decorative only. */}
         <div aria-hidden="true" className={`relative h-[170px] overflow-hidden ${style.art}`}>
           <span className="absolute left-5 top-4 z-10 rounded-full bg-black/25 px-3 py-1 text-xs font-semibold text-white">
@@ -44,15 +44,15 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
         </div>
 
         <div className="flex flex-1 flex-col p-7">
-          <p className="text-sm text-white/70">
+          <p className="text-sm text-muted">
             <span className="sr-only">{style.label}. </span>
             {project.period}
           </p>
           <h3 className="mt-2 font-display text-2xl font-bold">{project.title}</h3>
-          <p className="mt-3 text-[15px] leading-relaxed text-white/80">{project.description}</p>
+          <p className="mt-3 text-[15px] leading-relaxed text-muted">{project.description}</p>
           <ul className="mt-5 flex flex-wrap gap-2">
             {project.tech.map((t) => (
-              <li key={t} className="rounded-full bg-white/10 px-3 py-1 text-[13px] font-medium">
+              <li key={t} className="rounded-full bg-soft px-3 py-1 text-[13px] font-medium">
                 {t}
               </li>
             ))}
@@ -62,7 +62,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex h-11 items-center gap-2 self-start rounded-xl bg-white/10 px-4 text-sm font-semibold transition hover:bg-white hover:text-[#123c36]"
+              className="mt-6 inline-flex h-11 items-center gap-2 self-start rounded-xl bg-soft px-4 text-sm font-semibold transition hover:bg-ink hover:text-bg"
             >
               <Github className="size-4" aria-hidden="true" />
               View code
@@ -80,7 +80,7 @@ export default function Projects() {
   const visible = projects.filter((p) => filter === "all" || p.category === filter);
 
   return (
-    <section id="projects" className="bg-band text-white">
+    <section id="projects" className="bg-band text-ink">
       <div className="mx-auto max-w-[1240px] px-6 py-24 lg:py-28">
         <SectionHeading title="Featured projects">
           <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-2">
@@ -91,7 +91,7 @@ export default function Projects() {
                 aria-pressed={filter === f.key}
                 onClick={() => setFilter(f.key)}
                 className={`h-11 rounded-full px-5 text-sm font-semibold transition ${
-                  filter === f.key ? "bg-white text-[#123c36]" : "bg-white/10 hover:bg-white/20"
+                  filter === f.key ? "bg-ink text-bg" : "bg-bg ring-1 ring-line hover:bg-soft"
                 }`}
               >
                 {f.label}

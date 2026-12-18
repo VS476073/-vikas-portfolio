@@ -126,7 +126,7 @@ export default function Hero() {
                 height={2004}
                 priority
                 sizes="(max-width: 1024px) 90vw, 470px"
-                className="absolute left-0 top-[2%] h-auto w-full dark:[filter:drop-shadow(0_0_26px_rgba(143,227,207,.22))]"
+                className="absolute left-0 top-[2%] h-auto w-full dark:[filter:drop-shadow(0_0_26px_rgba(255,255,255,.2))]"
               />
             </div>
 
