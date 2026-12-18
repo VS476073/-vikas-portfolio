@@ -15,23 +15,27 @@ Then open [http://localhost:3000](http://localhost:3000).
 
 ## Where to update content
 
-All section files are in `src/components/sections/`.
+All text lives in one file: `src/data/portfolio.ts`.
 
-| Content | File |
+| Content | Where in `portfolio.ts` |
 |---|---|
-| Intro and role | `HomeSection.tsx` |
-| Experience and education | `AboutSection.tsx` |
-| Projects | `ProjectsSection.tsx` |
-| Skills | `SkillsSection.tsx` |
-| Contact details and social links | `ContactSection.tsx` |
-| Blog posts | `BlogSection.tsx` (the Blog tab appears once there is a post) |
+| Name, role, email, phone, location, intro text | `profile` |
+| GitHub and LinkedIn links | `socials` |
+| Hero numbers (years, projects, technologies) | `stats` |
+| Scrolling technology strip | `marqueeTech` |
+| Skills cards | `skillGroups` |
+| Projects and their filters | `projects`, `projectFilters` |
+| Experience and education timeline | `timeline` |
+
+The page is built from components in `src/components/` (`Hero`, `Skills`, `Projects`, `Experience`, `Contact`, `Header`, `Footer`). Colours for light and dark mode are defined once in `src/app/globals.css`.
+
+## Photo
+
+The hero photo is `public/vikas-portrait.webp` (a transparent cut-out) and the small round photo is `public/vikas-avatar.webp`. `public/profile-image.png` is the original, kept as the source for new crops.
 
 The site icon is in `src/app/`: `favicon.ico`, `icon.svg` and `apple-icon.png`.
 
-## Contact form
+## Notes
 
-The site has no backend. The contact form opens the visitor's email app with the message filled in.
-
-## Deployment
-
-The site is deployed on Vercel.
+- The contact form has no backend. It checks the fields and opens the visitor's email app with the message filled in.
+- Animations switch off automatically for visitors who have "reduce motion" turned on in their system settings.

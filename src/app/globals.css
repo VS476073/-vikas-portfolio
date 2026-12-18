@@ -1,83 +1,158 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --grid-line: rgba(99, 102, 241, 0.07);
-  /* Orb center colors (with alpha) and matching zero-alpha fade-outs.
-     Using rgba(color, 0) instead of `transparent` prevents the browser
-     from interpolating through black at the gradient edge. */
-  --orb-1-c: rgba(6, 182, 212, 0.05);
-  --orb-1-t: rgba(6, 182, 212, 0);
-  --orb-2-c: rgba(139, 92, 246, 0.05);
-  --orb-2-t: rgba(139, 92, 246, 0);
-}
+/* Dark mode is driven by the `.dark` class on <html> (see ThemeProvider), not the OS setting alone. */
+@custom-variant dark (&:where(.dark, .dark *));
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Design tokens. Components use these names (bg-soft, text-muted, ...) so both themes stay in sync. */
+:root {
+  --bg: #ffffff;
+  --ink: #0e1a17;
+  --muted: #4b5b57;
+  --soft: #f1f5f3;
+  --line: #e3ebe8;
+  --brand: #9f1d35; /* buttons, accents */
+  --brand-ink: #9f1d35; /* brand-coloured text on --bg */
+  --band: #123c36; /* dark green feature band */
+  --band-card: #1b4c45;
+  --glass: rgba(255, 255, 255, 0.82);
 }
 
 .dark {
-  --background: #0c0c14;
-  --foreground: #e2e8f0;
-  --grid-line: rgba(99, 102, 241, 0.07);
-  --orb-1-c: rgba(6, 182, 212, 0.09);
-  --orb-1-t: rgba(6, 182, 212, 0);
-  --orb-2-c: rgba(139, 92, 246, 0.09);
-  --orb-2-t: rgba(139, 92, 246, 0);
+  --bg: #0a1412;
+  --ink: #eaf2ef;
+  --muted: #9db3ad;
+  --soft: #11201d;
+  --line: #1f3632;
+  --brand: #c23a4f;
+  --brand-ink: #ff8fa0;
+  --band: #0f2a26;
+  --band-card: #153832;
+  --glass: rgba(17, 32, 29, 0.82);
 }
 
-/*
- * Body background layers:
- *   1. horizontal grid
- *   2. vertical grid
- *   3. cyan orb — top-left quadrant (uses same-hue transparent end to avoid dark fringe)
- *   4. violet orb — bottom-right quadrant
- * All layers span 100% of the body so they cover viewport margins too.
- */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-band: var(--band);
+  --color-band-card: var(--band-card);
+  --color-glass: var(--glass);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-sora), var(--font-inter), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
 body {
-  background-color: var(--background);
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
-    radial-gradient(ellipse at 18% 28%, var(--orb-1-c) 0%, var(--orb-1-t) 60%),
-    radial-gradient(ellipse at 82% 72%, var(--orb-2-c) 0%, var(--orb-2-t) 60%);
-  background-size:
-    44px 44px,
-    44px 44px,
-    100% 100%,
-    100% 100%;
-  background-repeat: repeat, repeat, no-repeat, no-repeat;
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
-  transition: background-color 0.4s ease, color 0.4s ease;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
-/* Explicit hero name colors — no Tailwind class resolution, no CSS variable indirection.
-   These hardcoded values guarantee visibility in both modes. */
-.hero-name {
-  color: #0f172a;
-}
-.dark .hero-name {
-  color: #e2e8f0;
+/* Sections sit below the sticky header when reached through an anchor link. */
+section[id] {
+  scroll-margin-top: 80px;
 }
 
-*, *::before, *::after {
-  transition: background-color 0.3s ease, border-color 0.3s ease;
+:focus-visible {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #64748b; }
-.dark ::-webkit-scrollbar-thumb { background: #334155; }
-.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
-
-@keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 20px rgba(6, 182, 212, 0.15); }
-  50%       { box-shadow: 0 0 40px rgba(6, 182, 212, 0.35); }
+::selection {
+  background: var(--brand);
+  color: #fff;
 }
-.animate-glow { animation: glow-pulse 3s ease-in-out infinite; }
+
+/* ---------- Motion ---------- */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes ping-soft {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes sheen {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+.animate-marquee {
+  animation: marquee 32s linear infinite;
+}
+.marquee:hover .animate-marquee {
+  animation-play-state: paused;
+}
+.animate-spin-slow {
+  animation: spin-slow 16s linear infinite;
+}
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+.animate-ping-soft {
+  animation: ping-soft 1.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .animate-spin-slow,
+  .animate-float,
+  .animate-ping-soft {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 4px;
+}

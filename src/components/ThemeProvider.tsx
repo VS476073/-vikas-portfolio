@@ -1,9 +1,10 @@
 "use client";
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import ThemeToggle from "./ThemeToggle";
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-const ThemeContext = createContext({
-  theme: "light" as "light" | "dark",
+type Theme = "light" | "dark";
+
+const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>({
+  theme: "light",
   toggle: () => {},
 });
 
@@ -12,52 +13,26 @@ export function useTheme() {
 }
 
 export default function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [mounted, setMounted] = useState(false);
+  const [theme, setTheme] = useState<Theme>("light");
 
+  // The inline script in layout.tsx has already set the class; just mirror it into state.
   useEffect(() => {
-    setMounted(true);
-    // Get theme from localStorage or system preference
-    const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null;
-    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    const initialTheme = savedTheme || systemTheme;
-    setTheme(initialTheme);
+    setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
   }, []);
 
-  useEffect(() => {
-    if (!mounted) return;
-    
-    // Apply theme to document
-    const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-    
-    // Save to localStorage
-    localStorage.setItem("theme", theme);
-  }, [theme, mounted]);
+  const toggle = useCallback(() => {
+    setTheme((prev) => {
+      const next: Theme = prev === "dark" ? "light" : "dark";
+      document.documentElement.classList.toggle("dark", next === "dark");
+      try {
+        localStorage.setItem("theme", next);
+      } catch {
+        /* storage can be blocked; the theme still changes for this visit */
+      }
+      return next;
+    });
+  }, []);
 
-  const toggle = () => {
-    setTheme((prev) => (prev === "light" ? "dark" : "light"));
-  };
-
-  // Prevent hydration mismatch by not rendering theme-dependent content until mounted
-  if (!mounted) {
-    return (
-      <ThemeContext.Provider value={{ theme: "light", toggle }}>
-        <div className="min-h-screen bg-white">
-          {children}
-        </div>
-      </ThemeContext.Provider>
-    );
-  }
-
-  return (
-    <ThemeContext.Provider value={{ theme, toggle }}>
-      <ThemeToggle />
-      {children}
-    </ThemeContext.Provider>
-  );
-} 
+  const value = useMemo(() => ({ theme, toggle }), [theme, toggle]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}

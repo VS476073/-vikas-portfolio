@@ -1,40 +1,50 @@
+import type { Metadata, Viewport } from "next";
 import { ReactNode } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Sora } from "next/font/google";
 import "./globals.css";
-import TabNav from "../components/TabNav";
 import ThemeProvider from "../components/ThemeProvider";
-import { TabProvider } from "../components/TabContext";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+const sora = Sora({ variable: "--font-sora", subsets: ["latin"], display: "swap" });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const description =
+  "Vikas Saini is a Web Developer at Spraxa Solutions in Ghaziabad, India, working with C#, .NET, React, Node.js and Azure.";
 
-export const metadata = {
-  title: "Vikas Saini - Portfolio",
-  description:
-    "Vikas Saini is a Web Developer at Spraxa Solutions in Ghaziabad, India, working with C#, .NET, React, Node.js and Azure.",
+// On Vercel this resolves to the real domain, so the share image gets an absolute URL.
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: "Vikas Saini - Web Developer",
+  description,
+  openGraph: {
+    title: "Vikas Saini - Web Developer",
+    description,
+    type: "website",
+    images: [{ url: "/vikas-avatar.webp", width: 480, height: 480, alt: "Vikas Saini" }],
+  },
 };
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a1412" },
+  ],
+};
+
+// Runs before first paint so the saved theme is applied without a white flash.
+const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <ThemeProvider>
-          <TabProvider>
-            <div className="relative min-h-screen flex flex-col text-foreground w-full">
-              <TabNav />
-              <main className="flex-1 flex flex-col items-stretch justify-center w-full">
-                {children}
-              </main>
-            </div>
-          </TabProvider>
-        </ThemeProvider>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className={`${inter.variable} ${sora.variable} antialiased`}>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );
