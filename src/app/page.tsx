@@ -1,13 +1,31 @@
-"use client";
-import TabContent from "../components/TabContent";
-import { useTabContext } from "../components/TabContext";
+import Contact from "../components/Contact";
+import Experience from "../components/Experience";
+import Footer from "../components/Footer";
+import Header from "../components/Header";
+import Hero from "../components/Hero";
+import Projects from "../components/Projects";
+import Skills from "../components/Skills";
+import TechMarquee from "../components/TechMarquee";
 
 export default function Home() {
-  const { activeTab } = useTabContext();
-
   return (
-    <div className="min-h-screen">
-      <TabContent activeTab={activeTab} />
-    </div>
+    <>
+      <a
+        href="#main"
+        className="sr-only z-[60] rounded-lg bg-ink px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to content
+      </a>
+      <Header />
+      <main id="main" className="overflow-x-clip">
+        <Hero />
+        <TechMarquee />
+        <Skills />
+        <Projects />
+        <Experience />
+        <Contact />
+      </main>
+      <Footer />
+    </>
   );
 }
