@@ -67,7 +67,7 @@ export default function Header() {
       <div className="mx-auto flex h-[72px] max-w-[1240px] items-center justify-between gap-4 px-6">
         <a href="#home" className="flex items-center gap-3 font-display text-lg font-bold" aria-label={`${profile.name}, back to top`}>
           <Image
-            src="/vikas-avatar.webp"
+            src={profile.avatar}
             alt=""
             width={40}
             height={40}

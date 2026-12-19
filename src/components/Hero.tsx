@@ -120,8 +120,8 @@ export default function Hero() {
             {/* The cut-out has no background of its own; the bottom fades into the page. */}
             <div className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(#000_82%,transparent)]">
               <Image
-                src="/vikas-portrait.webp"
-                alt="Vikas Saini, web developer, in a dark suit"
+                src={profile.portrait}
+                alt={profile.portraitAlt}
                 width={1024}
                 height={2004}
                 priority

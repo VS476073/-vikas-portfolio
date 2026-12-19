@@ -41,17 +41,30 @@ const contactItems = [
 
 export default function Contact() {
   const [values, setValues] = useState<Values>(empty);
+  const [honeypot, setHoneypot] = useState("");
   const [errors, setErrors] = useState<Partial<Values>>({});
-  const [opened, setOpened] = useState(false);
+  const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "error">("idle");
+  const [statusMessage, setStatusMessage] = useState("");
 
   const onChange = (field: Field, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
+    if (status !== "idle") {
+      setStatus("idle");
+      setStatusMessage("");
+    }
   };
 
-  // The site has no backend, so the form hands the message to the visitor's own email app.
-  const onSubmit = (e: FormEvent) => {
+  const mailtoFallback = () => {
+    const subject = encodeURIComponent(values.subject);
+    const body = encodeURIComponent(`${values.message}\n\n${values.name}\n${values.email}`);
+    return `mailto:${profile.email}?subject=${subject}&body=${body}`;
+  };
+
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (status === "submitting") return;
+
     const found = validate(values);
     setErrors(found);
     if (Object.keys(found).length) {
@@ -59,10 +72,32 @@ export default function Contact() {
       document.getElementById(first)?.focus();
       return;
     }
-    const subject = encodeURIComponent(values.subject);
-    const body = encodeURIComponent(`${values.message}\n\n${values.name}\n${values.email}`);
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
-    setOpened(true);
+
+    setStatus("submitting");
+    setStatusMessage("");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...values, website: honeypot }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+
+      if (!res.ok) {
+        setStatus("error");
+        setStatusMessage(data.error || "Could not send your message right now.");
+        return;
+      }
+
+      setStatus("sent");
+      setStatusMessage("Thanks for reaching out! Your message has been sent.");
+      setValues(empty);
+      setHoneypot("");
+    } catch {
+      setStatus("error");
+      setStatusMessage("Network error while sending your message.");
+    }
   };
 
   return (
@@ -114,7 +149,7 @@ export default function Contact() {
             </div>
             <div className="mt-8 flex items-center gap-4 rounded-2xl bg-white/10 p-4">
               <Image
-                src="/vikas-avatar.webp"
+                src={profile.avatar}
                 alt=""
                 width={64}
                 height={64}
@@ -142,16 +177,41 @@ export default function Contact() {
             >
               <h3 className="font-display text-2xl font-bold">Send a message</h3>
 
-              {opened && (
-                <p role="status" className="mt-4 rounded-xl bg-soft p-4 text-sm leading-relaxed">
-                  Your email app should now be open with this message. Press send there to finish. If nothing
-                  opened, write to{" "}
-                  <a className="font-semibold underline" href={`mailto:${profile.email}`}>
-                    {profile.email}
+              {status === "sent" && (
+                <p
+                  role="status"
+                  className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm leading-relaxed text-emerald-700 dark:text-emerald-300"
+                >
+                  {statusMessage}
+                </p>
+              )}
+
+              {status === "error" && (
+                <p
+                  role="alert"
+                  className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm leading-relaxed text-red-700 dark:text-red-300"
+                >
+                  {statusMessage}{" "}
+                  <a className="font-semibold underline" href={mailtoFallback()}>
+                    Open in email app instead
                   </a>
                   .
                 </p>
               )}
+
+              {/* Hidden honeypot field to catch automated spam submissions */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="website">Website</label>
+                <input
+                  id="website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
 
               <div className="mt-5 space-y-4">
                 {fields.map((f) => (
@@ -203,10 +263,11 @@ export default function Contact() {
 
               <button
                 type="submit"
-                className="mt-6 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
+                disabled={status === "submitting"}
+                className="mt-6 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 disabled:translate-y-0 disabled:opacity-60"
               >
                 <Send className="size-[18px]" aria-hidden="true" />
-                Open in email app
+                {status === "submitting" ? "Sending message..." : "Send message"}
               </button>
             </form>
           </Reveal>
