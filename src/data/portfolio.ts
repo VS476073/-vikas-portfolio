@@ -1,22 +1,28 @@
 // Single source of truth for all portfolio content. Edit text here, not in components.
 
 export const profile = {
-  name: "Vikas Saini",
+  name: "Alex Rivera",
   role: "Web Developer",
-  company: "Spraxa Solutions",
-  location: "Ghaziabad, Uttar Pradesh, India",
-  email: "vs476073@gmail.com",
-  phone: "+91 9105078188",
-  phoneHref: "tel:+919105078188",
+  company: "Northstar Labs",
+  location: "San Francisco, CA",
+  email: "hello@example.com",
+  phone: "+1 (555) 010-2040",
+  phoneHref: "tel:+15550102040",
+  siteDomain: "example.com",
+  seoDescription:
+    "Alex Rivera is a Web Developer building reliable web apps with C#, .NET, React, Node.js and Azure.",
   intro:
-    "I'm Vikas, a web developer at Spraxa Solutions with 5+ years of C#, .NET, React, Node.js and Azure experience.",
+    "I'm Alex, a web developer with 5+ years of C#, .NET, React, Node.js and Azure experience.",
   availability: "Available for new opportunities",
   startedYear: 2021,
+  avatar: "/avatar-placeholder.png",
+  portrait: "/portrait-placeholder.png",
+  portraitAlt: "Minimalist developer portrait illustration",
 };
 
 export const socials = [
-  { name: "GitHub", href: "https://github.com/VS476073" },
-  { name: "LinkedIn", href: "https://www.linkedin.com/in/vikas-saini-918598175" },
+  { name: "GitHub", href: "https://github.com/example" },
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/example" },
 ] as const;
 
 export const navItems = [
@@ -99,10 +105,10 @@ export interface Project {
 export const projects: Project[] = [
   {
     id: 1,
-    title: "CoolR Group",
-    period: "Aug 2022 – Present · Spraxa Solutions",
+    title: "Retail Analytics Platform",
+    period: "2022 – Present · Northstar Labs",
     description:
-      "Point-of-sale camera and SaaS solution that helps consumer goods companies with sales execution.",
+      "Point-of-sale telemetry and SaaS solution that helps consumer goods teams track retail execution.",
     tech: [
       "C#",
       ".NET Framework",
@@ -121,23 +127,23 @@ export const projects: Project[] = [
     title: "Portfolio Website",
     period: "Personal project",
     description: "This website, with animated sections, a dark mode and a responsive layout.",
-    github: "https://github.com/VS476073/-vikas-portfolio",
+    github: "https://github.com/example/developer-portfolio",
     tech: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
     category: "personal",
   },
   {
     id: 3,
-    title: "College Management System",
+    title: "Campus Management System",
     period: "College project",
-    description: "Built during my B.Tech, alongside .NET training at Ducat, Ghaziabad.",
+    description: "Academic portal project built with ASP.NET and MVC during university coursework.",
     tech: ["ASP.NET", "MVC"],
     category: "college",
   },
   {
     id: 4,
-    title: "Bank Management System",
+    title: "Banking Ledger System",
     period: "College project",
-    description: "Built during my B.Tech, alongside .NET training at Ducat, Ghaziabad.",
+    description: "Web-based banking workflow project built with ASP.NET and MVC.",
     tech: ["ASP.NET", "MVC"],
     category: "college",
   },
@@ -154,15 +160,15 @@ export const timeline = [
   {
     year: "Aug 2021 – Present",
     title: "Web Developer",
-    company: "Spraxa Solutions Pvt Ltd",
+    company: "Northstar Labs",
     description:
-      "Full-time web development with C#, .NET, React, Node.js, SQL Server, PostgreSQL and Azure Functions. Working on the CoolR Group project since August 2022.",
+      "Full-time web development with C#, .NET, React, Node.js, SQL Server, PostgreSQL and Azure Functions.",
   },
   {
     year: "2016 – 2020",
-    title: "B.Tech, Computer Science Engineering",
-    company: "Dr. A.P.J. Abdul Kalam Technical University",
+    title: "B.S., Computer Science Engineering",
+    company: "State University",
     description:
-      "Completed .NET training at Ducat, Ghaziabad alongside the degree, and built a College Management System and a Bank Management System with ASP.NET and MVC.",
+      "Completed .NET coursework alongside the degree, and built a Campus Management System and a Banking Ledger System with ASP.NET and MVC.",
   },
 ];
