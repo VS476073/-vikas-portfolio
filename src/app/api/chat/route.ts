@@ -58,8 +58,9 @@ export async function POST(req: Request) {
 
   try {
     const ai = new GoogleGenAI({ apiKey });
+    const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model,
       contents: sanitized,
       config: {
         systemInstruction: buildPortfolioSystemPrompt(),
