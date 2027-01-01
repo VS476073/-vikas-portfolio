@@ -8,7 +8,7 @@ import { sky } from "../lib/sky";
 const CARD = { w: 3, h: 3.7, d: 0.16 };
 const PLATE = { w: 2.68, h: 0.86 };
 const VIEW = { w: 3.9, h: 4.9 }; // world units that must always fit in the canvas
-const PHOTO_CROP = 1240 / 2004; // head to waist; the cut edge hides behind the name plate
+const PHOTO_RATIO = 1240 / 1024; // head to waist; the cut edge hides behind the name plate
 
 const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
@@ -123,7 +123,7 @@ export default function GlassCardScene({ onReady }: { onReady: () => void }) {
     // Photo, standing in front of the glass with the head above its top edge
     const photoMaterial = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false });
     const photoW = 2.86;
-    const photoH = (photoW * 2004 * PHOTO_CROP) / 1024;
+    const photoH = photoW * PHOTO_RATIO;
     const photo = new THREE.Mesh(new THREE.PlaneGeometry(photoW, photoH), photoMaterial);
     photo.position.set(0, -CARD.h / 2 + 0.55 + photoH / 2, 0.2);
     photo.renderOrder = 1;
@@ -225,15 +225,16 @@ export default function GlassCardScene({ onReady }: { onReady: () => void }) {
 
     let disposed = false;
     const image = new window.Image();
-    image.src = "/vikas-portrait.webp";
+    image.src = profile.portrait;
     Promise.all([image.decode(), document.fonts.ready])
       .then(() => {
         if (disposed) return;
         const texture = new THREE.Texture(image);
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        texture.repeat.set(1, PHOTO_CROP);
-        texture.offset.set(0, 1 - PHOTO_CROP);
+        const crop = Math.min(1, (PHOTO_RATIO * image.naturalWidth) / image.naturalHeight);
+        texture.repeat.set(1, crop);
+        texture.offset.set(0, 1 - crop);
         texture.needsUpdate = true;
         photoMaterial.map = texture;
         photoMaterial.needsUpdate = true;

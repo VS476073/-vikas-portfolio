@@ -30,7 +30,7 @@ export default function Hero() {
 
           <div className="cine:text-violet cine:[grid-area:1/1]">
             <h2 data-day className="font-display text-headline font-extrabold tracking-[-0.04em] cine:invisible">
-              I&apos;m Vikas
+              I&apos;m {profile.name.split(" ")[0]}
             </h2>
             <p data-day className="mt-4 max-w-[720px] lg:mt-8 cine:invisible">
               {profile.intro}

@@ -45,17 +45,26 @@ function FieldError({ id, text }: { id: string; text?: string }) {
 export default function Contact() {
   const [values, setValues] = useState<Values>(empty);
   const [errors, setErrors] = useState<Partial<Values>>({});
-  const [state, setState] = useState<"idle" | "success" | "error">("idle");
+  const [honeypot, setHoneypot] = useState("");
+  const [state, setState] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [sendError, setSendError] = useState("");
 
   const onChange = (field: Field, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
     setState("idle");
+    setSendError("");
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
-  // The site has no backend, so the form hands the message to the visitor's own email app.
-  const onSubmit = (e: FormEvent) => {
+  const mailtoHref = () =>
+    `mailto:${profile.email}?subject=${encodeURIComponent(values.subject)}&body=${encodeURIComponent(
+      `${values.message}\n\n${values.name}\n${values.email}`
+    )}`;
+
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (state === "submitting") return;
+    setSendError("");
     const found = validate(values);
     setErrors(found);
     if (Object.keys(found).length) {
@@ -64,10 +73,27 @@ export default function Contact() {
       document.getElementById(first)?.focus();
       return;
     }
-    const subject = encodeURIComponent(values.subject);
-    const body = encodeURIComponent(`${values.message}\n\n${values.name}\n${values.email}`);
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
-    setState("success");
+
+    setState("submitting");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...values, website: honeypot }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setState("error");
+        setSendError(data.error || "Could not send your message right now.");
+        return;
+      }
+      setState("success");
+      setValues(empty);
+      setHoneypot("");
+    } catch {
+      setState("error");
+      setSendError("Network error while sending your message.");
+    }
   };
 
   const copyEmail = async () => {
@@ -164,16 +190,42 @@ export default function Contact() {
               <FieldError id="message-error" text={errors.message} />
             </div>
 
-            <Button type="submit" variant="cta" icon={Send} state={state} successLabel="Opening email app" className="w-full">
-              Open in email app
+            {/* Hidden honeypot field to catch automated spam submissions */}
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="website">Website</label>
+              <input
+                id="website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
+
+            <Button
+              type="submit"
+              variant="cta"
+              icon={Send}
+              state={state === "submitting" ? "idle" : state}
+              disabled={state === "submitting"}
+              successLabel="Message sent"
+              className="w-full"
+            >
+              {state === "submitting" ? "Sending" : "Send message"}
             </Button>
             {state === "success" && (
               <p role="status" className="text-label">
-                Press send in your email app to finish. If nothing opened, write to{" "}
-                <a className="break-all font-semibold underline" href={`mailto:${profile.email}`}>
-                  {profile.email}
+                Thanks for reaching out. Your message has been sent.
+              </p>
+            )}
+            {sendError && (
+              <p role="alert" className="text-label font-semibold">
+                {sendError}{" "}
+                <a className="underline underline-offset-8" href={mailtoHref()}>
+                  Open in email app instead
                 </a>
-                .
               </p>
             )}
           </form>

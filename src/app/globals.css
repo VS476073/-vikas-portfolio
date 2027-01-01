@@ -150,6 +150,14 @@
     transition-duration: 0.08s;
     box-shadow: none;
   }
+  .btn:disabled {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .btn-wrap {
+    white-space: normal;
+    text-align: left;
+  }
   /* Poster-sized version of the same button */
   .btn-poster {
     justify-content: space-between;

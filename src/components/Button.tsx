@@ -19,6 +19,7 @@ type Props = {
   /** Set this to control the state from outside (used by the contact form). */
   state?: "idle" | "success" | "error";
   pressed?: boolean;
+  disabled?: boolean;
   className?: string;
 };
 
@@ -35,6 +36,7 @@ export default function Button({
   successLabel,
   state,
   pressed,
+  disabled,
   className = "",
 }: Props) {
   const [done, setDone] = useState(false);
@@ -73,7 +75,7 @@ export default function Button({
       {body}
     </a>
   ) : (
-    <button type={type} aria-pressed={pressed} {...props}>
+    <button type={type} disabled={disabled} aria-pressed={pressed} {...props}>
       {body}
     </button>
   );

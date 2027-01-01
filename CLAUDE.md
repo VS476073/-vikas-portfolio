@@ -22,3 +22,4 @@ These 7 rules were set by the site owner. Follow every one of them.
 - No green theme. No coloured background behind the profile photo in the cut-out image itself.
 - Keep the GitHub and LinkedIn icons visible.
 - Respect `prefers-reduced-motion`, keep text contrast at 4.5:1 or better, and check 390px and 1440px widths.
+- This repository is public. Keep real personal details and photos out of it; `src/data/portfolio.ts` and `public/` hold placeholders only.

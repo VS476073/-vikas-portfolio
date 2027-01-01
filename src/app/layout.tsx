@@ -2,12 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { ReactNode } from "react";
 import { Inter, Sora } from "next/font/google";
 import "./globals.css";
+import PortfolioChatbot from "../components/PortfolioChatbot";
+import { profile } from "../data/portfolio";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 const sora = Sora({ variable: "--font-sora", subsets: ["latin"], display: "swap" });
-
-const description =
-  "Vikas Saini is a Web Developer at Spraxa Solutions in Ghaziabad, India, working with C#, .NET, React, Node.js and Azure.";
 
 // On Vercel this resolves to the real domain, so the share image gets an absolute URL.
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -16,13 +15,13 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Vikas Saini - Web Developer",
-  description,
+  title: `${profile.name} - ${profile.role}`,
+  description: profile.seoDescription,
   openGraph: {
-    title: "Vikas Saini - Web Developer",
-    description,
+    title: `${profile.name} - ${profile.role}`,
+    description: profile.seoDescription,
     type: "website",
-    images: [{ url: "/vikas-avatar.webp", width: 480, height: 480, alt: "Vikas Saini" }],
+    images: [{ url: profile.avatar, width: 480, height: 480, alt: profile.name }],
   },
 };
 
@@ -35,6 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body className={`${inter.variable} ${sora.variable} antialiased`}>
         {children}
+        <PortfolioChatbot />
       </body>
     </html>
   );

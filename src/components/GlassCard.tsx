@@ -21,8 +21,8 @@ export default function GlassCard() {
           <div className="glass absolute inset-x-0 bottom-0 top-[8%] rounded-[16px]" />
           <div className="absolute inset-x-[2%] bottom-[2%] top-0 overflow-hidden">
             <Image
-              src="/vikas-portrait.webp"
-              alt={`${profile.name}, ${profile.role.toLowerCase()}, in a dark suit`}
+              src={profile.portrait}
+              alt={profile.portraitAlt}
               width={1024}
               height={2004}
               priority
