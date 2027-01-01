@@ -6,7 +6,7 @@ These 7 rules were set by the site owner. Follow every one of them.
 2. **Eight-point grid**: all spacing is 8, 16, 24, 32 or 48px. Larger gaps are made only from multiples of 48 (96, 144).
 3. **Typography scale**: only 3 text sizes: 64px headlines, 20px body, 16px labels (the owner found the original 124/30/26 too big). They scale down on small screens through the tokens, never with one-off sizes.
 4. **60-30-10**: 60% dusk sky, 30% deep violet, 10% orange. Orange is for CTA buttons only.
-5. **Three.js hero**: a 3D scene with the photo and a floating name card that responds to the cursor. No card or panel behind the photo (the owner asked for it to be removed).
+5. **Three.js hero**: a 3D scene with the photo and floating orbs that responds to the cursor. No card behind the photo and no name card on it (the owner asked for both to be removed).
 6. **GSAP ScrollTrigger**: a cinematic scroll transition from night to day.
 7. **Micro interactions**: every button has smooth hover, press and success states.
 

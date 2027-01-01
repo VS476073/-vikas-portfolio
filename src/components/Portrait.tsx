@@ -17,8 +17,8 @@ export default function Portrait() {
       <div
         className={`absolute inset-0 grid place-items-center transition-opacity duration-500 ${ready ? "opacity-0" : ""}`}
       >
-        <div className="absolute bottom-0 aspect-[1024/1400] h-[94%] max-w-full">
-          <div className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(#000_76%,transparent_92%)]">
+        <div className="absolute bottom-0 aspect-[1024/1290] h-[90%] max-w-full">
+          <div className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(#000_78%,transparent)]">
             <Image
               src={profile.portrait}
               alt={profile.portraitAlt}
@@ -28,10 +28,6 @@ export default function Portrait() {
               sizes="(max-width: 1024px) 80vw, 560px"
               className="h-auto w-full"
             />
-          </div>
-          <div className="absolute bottom-[8%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[16px] bg-violet px-12 py-4 text-center text-dusk ring-1 ring-line-night">
-            <p className="font-display text-body font-bold">{profile.name}</p>
-            <p className="text-label">{profile.role}</p>
           </div>
         </div>
       </div>

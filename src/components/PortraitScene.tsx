@@ -4,9 +4,8 @@ import * as THREE from "three";
 import { profile } from "../data/portfolio";
 import { sky } from "../lib/sky";
 
-const PLATE = { w: 1.9, h: 0.62 };
 const VIEW = { w: 3.9, h: 5 }; // world units that must always fit in the canvas
-const PHOTO_RATIO = 1400 / 1024; // height / width of the part shown, head to waist
+const PHOTO_RATIO = 1290 / 1024; // height / width of the part shown, head to waist
 
 const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
@@ -39,7 +38,7 @@ function buildEnvironment(renderer: THREE.WebGLRenderer, dusk: THREE.Color, viol
 }
 
 /**
- * The photo with a floating name card in WebGL. It tilts towards the cursor, its light follows the cursor,
+ * The cut-out photo with floating orbs in WebGL. It tilts towards the cursor, its light follows the cursor,
  * and it turns with the night-to-day scroll. Calls onReady once the first full frame is drawn.
  */
 export default function PortraitScene({ onReady }: { onReady: () => void }) {
@@ -93,58 +92,13 @@ export default function PortraitScene({ onReady }: { onReady: () => void }) {
 
     // The cut-out photo stands on the bottom edge, with nothing behind it but the sky
     const photoMaterial = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false });
-    const photoH = 4.7;
+    const photoH = 4.5;
     const photo = new THREE.Mesh(new THREE.PlaneGeometry(photoH / PHOTO_RATIO, photoH), photoMaterial);
     photo.position.y = -VIEW.h / 2 + photoH / 2;
     photo.renderOrder = 1;
     photo.visible = false;
     rig.add(photo);
 
-    // Name plate, drawn to a canvas so it stays part of the 3D card
-    const plateCanvas = document.createElement("canvas");
-    plateCanvas.width = 1140;
-    plateCanvas.height = 372;
-    const plateTexture = new THREE.CanvasTexture(plateCanvas);
-    plateTexture.colorSpace = THREE.SRGBColorSpace;
-    plateTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    const plate = new THREE.Mesh(
-      new THREE.PlaneGeometry(PLATE.w, PLATE.h),
-      new THREE.MeshBasicMaterial({ map: plateTexture, transparent: true, toneMapped: false })
-    );
-    plate.position.set(0, -VIEW.h / 2 + 0.45 + PLATE.h / 2, 0.45);
-    plate.renderOrder = 2;
-    const plateY = plate.position.y;
-    rig.add(plate);
-
-    const drawPlate = (pxPerUnit: number) => {
-      const ctx = plateCanvas.getContext("2d");
-      if (!ctx) return;
-      const body = getComputedStyle(document.body);
-      const unit = plateCanvas.width / PLATE.w; // canvas px per world unit
-      const toCanvas = (cssPx: number) => (cssPx / pxPerUnit) * unit;
-      const bodyPx = parseFloat(body.fontSize);
-      const { width: w, height: h } = plateCanvas;
-      ctx.clearRect(0, 0, w, h);
-      ctx.beginPath();
-      ctx.roundRect(4, 4, w - 8, h - 8, 48);
-      ctx.fillStyle = cssVar("--violet");
-            ctx.fill();
-      ctx.globalAlpha = 0.4;
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = cssVar("--dusk");
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = cssVar("--dusk");
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = `700 ${toCanvas(bodyPx)}px ${body.getPropertyValue("--font-sora")}`;
-      ctx.fillText(profile.name, w / 2, h * 0.34);
-      ctx.font = `500 ${toCanvas(bodyPx * 0.8)}px ${body.getPropertyValue("--font-inter")}`;
-      ctx.fillText(profile.role, w / 2, h * 0.7);
-      plateTexture.needsUpdate = true;
-    };
-
-    let pxPerUnit = 100;
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = el;
       if (!w || !h) return;
@@ -153,8 +107,6 @@ export default function PortraitScene({ onReady }: { onReady: () => void }) {
       const viewH = Math.max(VIEW.h, VIEW.w / camera.aspect);
       camera.position.z = viewH / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       camera.updateProjectionMatrix();
-      pxPerUnit = h / viewH;
-      drawPlate(pxPerUnit);
       if (reduce) render();
     };
 
@@ -173,7 +125,6 @@ export default function PortraitScene({ onReady }: { onReady: () => void }) {
       const turn = reduce ? 0 : Math.sin(sky.progress * Math.PI) * -0.4;
       rig.rotation.y = look.x * 0.28 + turn + (reduce ? 0 : Math.sin(t * 0.6) * 0.03);
       rig.rotation.x = look.y * 0.1;
-      plate.position.y = plateY + (reduce ? 0 : Math.sin(t * 0.9) * 0.04);
       pointerLight.position.x = look.x * 3;
       pointerLight.position.y = -look.y * 3;
       orbs.forEach(({ mesh, y }, i) => {
@@ -195,7 +146,8 @@ export default function PortraitScene({ onReady }: { onReady: () => void }) {
     let disposed = false;
     const image = new window.Image();
     image.src = profile.portrait;
-    Promise.all([image.decode(), document.fonts.ready])
+    image
+      .decode()
       .then(() => {
         if (disposed) return;
         // Crop to the waist and fade the lower edge, so the photo melts into the hills instead of ending in a line.
@@ -205,7 +157,7 @@ export default function PortraitScene({ onReady }: { onReady: () => void }) {
         const ctx = cut.getContext("2d");
         if (!ctx) return;
         ctx.drawImage(image, 0, 0);
-        const fade = ctx.createLinearGradient(0, cut.height * 0.76, 0, cut.height * 0.92);
+        const fade = ctx.createLinearGradient(0, cut.height * 0.78, 0, cut.height);
         fade.addColorStop(0, "rgba(0,0,0,0)");
         fade.addColorStop(1, "rgba(0,0,0,1)");
         ctx.globalCompositeOperation = "destination-out";
@@ -233,7 +185,6 @@ export default function PortraitScene({ onReady }: { onReady: () => void }) {
       sizes.disconnect();
       window.removeEventListener("pointermove", onPointer);
       photoMaterial.map?.dispose();
-      plateTexture.dispose();
       env.dispose();
       scene.traverse((o) => {
         if (o instanceof THREE.Mesh) {
