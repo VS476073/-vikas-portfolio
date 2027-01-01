@@ -31,13 +31,13 @@
   --color-line: var(--line);
   --color-line-night: var(--line-night);
 
-  /* 3 sizes: 64 / 20 / 16px at 1440px wide, scaling down to phones. */
+  /* 3 sizes: 48 / 16 / 14px at 1440px wide, scaling down to phones. */
   --text-*: initial;
-  --text-headline: clamp(40px, 33.2px + 2.143vw, 64px);
+  --text-headline: clamp(36px, 32.6px + 1.0715vw, 48px);
   --text-headline--line-height: 1.1;
-  --text-body: clamp(18px, 17.5px + 0.18vw, 20px);
+  --text-body: 16px;
   --text-body--line-height: 1.6;
-  --text-label: 16px;
+  --text-label: 14px;
   --text-label--line-height: 1.5;
 
   /* 2 fonts */

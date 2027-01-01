@@ -173,7 +173,7 @@ export default function PortfolioChatbot() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask a question"
                 maxLength={1000}
-                className="min-w-0 flex-1 rounded-[16px] border-2 border-line bg-dusk-light px-4 py-2 text-label placeholder:text-muted focus:border-violet focus:outline-none"
+                className="min-w-0 flex-1 rounded-[16px] border-2 border-line bg-dusk-light px-4 py-2 text-body placeholder:text-muted focus:border-violet focus:outline-none"
               />
               <Button type="submit" variant="solid" iconOnly icon={Send} disabled={loading || !input.trim()}>
                 Send message

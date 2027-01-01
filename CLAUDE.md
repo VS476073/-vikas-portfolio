@@ -4,7 +4,7 @@ These 7 rules were set by the site owner. Follow every one of them.
 
 1. **Design system**: 3 brand colours, 2 fonts, 1 spacing scale. Stay consistent.
 2. **Eight-point grid**: all spacing is 8, 16, 24, 32 or 48px. Larger gaps are made only from multiples of 48 (96, 144).
-3. **Typography scale**: only 3 text sizes: 64px headlines, 20px body, 16px labels (the owner found the original 124/30/26 too big). They scale down on small screens through the tokens, never with one-off sizes.
+3. **Typography scale**: only 3 text sizes: 48px headlines, 16px body, 14px labels. Never go larger than these. Headlines scale down on small screens through the tokens, never with one-off sizes.
 4. **60-30-10**: 60% dusk sky, 30% deep violet, 10% orange. Orange is for CTA buttons only.
 5. **Three.js hero**: a 3D scene with the photo and floating orbs that responds to the cursor. No card behind the photo and no name card on it (the owner asked for both to be removed).
 6. **GSAP ScrollTrigger**: a cinematic scroll transition from night to day.

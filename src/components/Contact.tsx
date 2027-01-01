@@ -29,7 +29,7 @@ function validate(v: Values) {
 }
 
 const inputClass = (invalid: boolean) =>
-  `w-full rounded-[16px] border-2 bg-dusk-light px-4 py-2 text-label text-violet placeholder:text-muted transition-colors focus:border-violet focus:outline-none ${
+  `w-full rounded-[16px] border-2 bg-dusk-light px-4 py-2 text-body text-violet placeholder:text-muted transition-colors focus:border-violet focus:outline-none ${
     invalid ? "border-violet" : "border-line"
   }`;
 

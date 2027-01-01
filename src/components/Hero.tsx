@@ -15,7 +15,7 @@ export default function Hero() {
         <div className="grid items-start gap-12 lg:items-center cine:gap-0">
           <div data-night className="cine:[grid-area:1/1]">
             <h1 className="font-display text-headline font-extrabold tracking-[-0.02em]">
-              <span className="block max-w-[560px] text-balance">I build web apps businesses rely on</span>
+              <span className="block max-w-[520px] text-balance">I build web apps businesses rely on</span>
             </h1>
             <div className="mt-6 flex flex-wrap items-center gap-2 lg:mt-8 lg:gap-4">
               <Button href="#projects" variant="cta" icon={ArrowRight}>
@@ -32,7 +32,7 @@ export default function Hero() {
             <h2 data-day className="font-display text-headline font-extrabold tracking-[-0.02em] cine:invisible">
               I&apos;m {profile.name.split(" ")[0]}
             </h2>
-            <p data-day className="mt-4 max-w-[520px] lg:mt-8 cine:invisible">
+            <p data-day className="mt-4 max-w-[440px] lg:mt-8 cine:invisible">
               {profile.intro}
             </p>
             <dl data-day className="mt-4 flex gap-6 lg:mt-8 lg:gap-12 cine:invisible">
