@@ -31,13 +31,14 @@
   --color-line: var(--line);
   --color-line-night: var(--line-night);
 
-  /* 3 sizes: 48 / 16 / 14px at 1440px wide, scaling down to phones. */
+  /* 3 sizes: 48 / 16 / 14px at 1440px wide. Headlines scale down to phones, and all three grow
+     with big monitors up to 72 / 20 / 18px at 2560px wide. */
   --text-*: initial;
-  --text-headline: clamp(36px, 32.6px + 1.0715vw, 48px);
+  --text-headline: max(clamp(36px, 32.6px + 1.0715vw, 48px), min(72px, 48px + (100vw - 1440px) * 0.02143));
   --text-headline--line-height: 1.1;
-  --text-body: 16px;
+  --text-body: clamp(16px, 16px + (100vw - 1440px) * 0.00358, 20px);
   --text-body--line-height: 1.6;
-  --text-label: 14px;
+  --text-label: clamp(14px, 14px + (100vw - 1440px) * 0.00358, 18px);
   --text-label--line-height: 1.5;
 
   /* 2 fonts */
@@ -75,7 +76,7 @@
 @layer components {
   .wrap {
     width: 100%;
-    max-width: 1296px;
+    max-width: clamp(1296px, 72vw, 1920px);
     margin-inline: auto;
     padding-inline: 24px;
   }
@@ -111,6 +112,14 @@
   .btn-icon {
     width: 48px;
     padding: 8px;
+  }
+  @media (min-width: 1920px) {
+    .btn {
+      min-height: 56px;
+    }
+    .btn-icon {
+      width: 56px;
+    }
   }
   .btn-cta {
     background: var(--orange);
@@ -235,6 +244,10 @@
     border: 1px solid color-mix(in srgb, var(--dusk) 60%, transparent);
     backdrop-filter: blur(16px);
   }
+  .star-a,
+  .star-b {
+    will-change: opacity;
+  }
   .star-a {
     animation: twinkle 4s ease-in-out infinite;
   }
@@ -260,9 +273,12 @@ html[data-sky="day"] .site-header,
 .site-header[data-open="true"] {
   color: var(--violet);
 }
+/* No violet seam under the hero once it is day. */
+html[data-sky="day"] #home {
+  background: var(--dusk);
+}
 .site-header[data-past="true"] {
-  background: color-mix(in srgb, var(--dusk) 94%, transparent);
-  backdrop-filter: blur(16px);
+  background: var(--dusk);
 }
 html .site-header[data-open="true"] {
   background: var(--dusk);

@@ -1,187 +1,157 @@
 "use client";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { profile } from "../data/portfolio";
 import { sky } from "../lib/sky";
-
-const VIEW = { w: 3.9, h: 5 }; // world units that must always fit in the canvas
-const PHOTO_RATIO = 1290 / 1024; // height / width of the part shown, head to waist
 
 const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-/** Soft studio light made only from the brand tints, so reflections stay on palette. */
-function buildEnvironment(renderer: THREE.WebGLRenderer, dusk: THREE.Color, violet: THREE.Color) {
-  const room = new THREE.Scene();
-  room.background = violet.clone().multiplyScalar(0.6);
-  const panel = (w: number, h: number, pos: [number, number, number], power: number) => {
-    const mesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(w, h),
-      new THREE.MeshBasicMaterial({ color: dusk.clone().multiplyScalar(power), side: THREE.DoubleSide })
-    );
-    mesh.position.set(...pos);
-    mesh.lookAt(0, 0, 0);
-    room.add(mesh);
-  };
-  panel(3, 8, [-6, 2, 4], 5);
-  panel(8, 2, [0, 7, 2], 4);
-  panel(2, 6, [7, 0, 3], 2.5);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const target = pmrem.fromScene(room, 0.03);
-  pmrem.dispose();
-  room.traverse((o) => {
-    if (o instanceof THREE.Mesh) {
-      o.geometry.dispose();
-      (o.material as THREE.Material).dispose();
-    }
-  });
-  return target;
+/* Where the orbs float, measured on the photo: x and y as a share of its width and height, r as a share of its width.
+   They stay clear of the head, which fills x 0.19-0.62 and y 0-0.46. `depth` is how far they drift with the cursor.
+   On stacked layouts the moon and sun take the right-hand side, so that orb is left out. */
+const ORBS = [
+  { x: 0.01, y: 0.27, r: 0.075, depth: 0.03 },
+  { x: 0.84, y: 0.31, r: 0.05, depth: 0.05, wideOnly: true },
+  { x: -0.06, y: 0.56, r: 0.032, depth: 0.07 },
+];
+
+/**
+ * Paints how a glossy ball looks (body shading, two window reflections, a rim). The 3D orbs wear this picture as their
+ * "matcap", which looks like studio light but costs almost nothing, so the page does not stall while it loads.
+ */
+function paintBall(light: THREE.Color, body: THREE.Color, shade: THREE.Color, shine: number) {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const base = ctx.createRadialGradient(size * 0.38, size * 0.32, 0, size * 0.5, size * 0.5, size * 0.52);
+    base.addColorStop(0, light.getStyle());
+    base.addColorStop(0.5, body.getStyle());
+    base.addColorStop(1, shade.getStyle());
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, size, size);
+    ctx.lineCap = "round";
+    ctx.filter = "blur(4px)";
+    const arc = (from: number, to: number, width: number, alpha: number) => {
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size * 0.34, from * Math.PI, to * Math.PI);
+      ctx.lineWidth = width;
+      ctx.strokeStyle = `rgba(255,255,255,${alpha * shine})`;
+      ctx.stroke();
+    };
+    arc(1.08, 1.36, 20, 0.75); // window, upper left
+    arc(1.46, 1.56, 12, 0.5); // window, top
+    arc(0.12, 0.4, 10, 0.25); // light bouncing back, lower right
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
 }
 
 /**
- * The cut-out photo with floating orbs in WebGL. It tilts towards the cursor, its light follows the cursor,
- * and it turns with the night-to-day scroll. Calls onReady once the first full frame is drawn.
+ * Glossy orbs that float behind the photo and drift with the cursor. They are violet glass at night and turn into
+ * pale pearls as the day arrives. The photo itself is never part of the 3D scene, so it cannot be bent or stretched.
  */
-export default function PortraitScene({ onReady }: { onReady: () => void }) {
+export default function PortraitScene() {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = host.current;
-    if (!el) return;
+    const photo = el?.parentElement;
+    if (!el || !photo) return;
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     } catch {
-      return; // No WebGL: the plain photo underneath stays visible.
+      return; // No WebGL: the photo simply stands without orbs.
     }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dusk = new THREE.Color(cssVar("--dusk"));
     const violet = new THREE.Color(cssVar("--violet"));
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const env = buildEnvironment(renderer, dusk, violet);
-    scene.environment = env.texture;
-    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
+    const camera = new THREE.OrthographicCamera();
+    camera.position.z = 5;
 
-    const rig = new THREE.Group();
-    scene.add(rig);
-
-    // Glossy orbs floating around the photo for depth
-    const orbMaterial = new THREE.MeshPhysicalMaterial({
-      color: violet.clone().offsetHSL(0, 0, 0.2),
-      roughness: 0.2,
-      clearcoat: 1,
-      envMapIntensity: 0.7,
+    const white = new THREE.Color(1, 1, 1);
+    const tint = (from: THREE.Color, to: THREE.Color, amount: number) => from.clone().lerp(to, amount);
+    const night = new THREE.MeshMatcapMaterial({
+      matcap: paintBall(violet.clone().offsetHSL(0, 0, 0.34), violet.clone().offsetHSL(0, 0, 0.2), violet, 0.8),
     });
-    const orbs = [
-      { p: [-1.55, 0.95, -0.8], s: 0.42 },
-      { p: [1.7, 0.1, -0.8], s: 0.28 },
-      { p: [1.25, 1.75, -0.8], s: 0.16 },
-    ].map(({ p, s }) => {
-      const mesh = new THREE.Mesh(new THREE.SphereGeometry(s, 48, 32), orbMaterial);
-      mesh.position.set(p[0], p[1], p[2]);
-      scene.add(mesh);
-      return { mesh, y: p[1] };
+    // The day look lies on top of the night look and fades in with the sunrise.
+    const day = new THREE.MeshMatcapMaterial({
+      matcap: paintBall(white, tint(dusk, white, 0.55), tint(dusk, violet, 0.22), 1),
+      transparent: true,
+      opacity: 0,
+    });
+    const geometry = new THREE.SphereGeometry(1, 48, 32);
+    const orbs = ORBS.map(({ r }) => {
+      const orb = new THREE.Group();
+      orb.add(new THREE.Mesh(geometry, night), new THREE.Mesh(geometry, day));
+      orb.scale.setScalar(r);
+      scene.add(orb);
+      return orb;
     });
 
-    const pointerLight = new THREE.PointLight(dusk, 14, 12);
-    pointerLight.position.set(0, 1, 3);
-    scene.add(pointerLight, new THREE.AmbientLight(dusk, 0.5));
-
-    // The cut-out photo stands on the bottom edge, with nothing behind it but the sky
-    const photoMaterial = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false });
-    const photoH = 4.5;
-    const photo = new THREE.Mesh(new THREE.PlaneGeometry(photoH / PHOTO_RATIO, photoH), photoMaterial);
-    photo.position.y = -VIEW.h / 2 + photoH / 2;
-    photo.renderOrder = 1;
-    photo.visible = false;
-    rig.add(photo);
-
-    const resize = () => {
-      const { clientWidth: w, clientHeight: h } = el;
-      if (!w || !h) return;
-      renderer.setSize(w, h);
-      camera.aspect = w / h;
-      const viewH = Math.max(VIEW.h, VIEW.w / camera.aspect);
-      camera.position.z = viewH / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      camera.updateProjectionMatrix();
-      // The head sits left of centre in the picture, so stacked layouts line up on the face instead.
-      const stacked = window.innerWidth < 1024;
-      photo.position.x = stacked ? 0.3 : 0;
-      orbs[1].y = stacked ? 0.55 : 0.1;
-      if (reduce) render();
-    };
-
-    // The cursor is tracked over the whole window so the card always answers to it.
     const aim = { x: 0, y: 0 };
-    const onPointer = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return; // a tap would leave the photo tilted
-      aim.x = (e.clientX / window.innerWidth) * 2 - 1;
-      aim.y = (e.clientY / window.innerHeight) * 2 - 1;
-    };
-
     const look = { x: 0, y: 0 };
+    let ratio = 1; // photo height / width
     const render = (time = 0) => {
       const t = time / 1000;
-      look.x += (aim.x - look.x) * 0.07;
-      look.y += (aim.y - look.y) * 0.07;
-      const turn = reduce ? 0 : Math.sin(sky.progress * Math.PI) * -0.4;
-      rig.rotation.y = look.x * 0.28 + turn + (reduce ? 0 : Math.sin(t * 0.6) * 0.03);
-      rig.rotation.x = look.y * 0.1;
-      pointerLight.position.x = look.x * 3;
-      pointerLight.position.y = -look.y * 3;
-      orbs.forEach(({ mesh, y }, i) => {
-        mesh.position.y = y + (reduce ? 0 : Math.sin(t * 0.7 + i * 2) * 0.12);
+      look.x += (aim.x - look.x) * 0.06;
+      look.y += (aim.y - look.y) * 0.06;
+      day.opacity = THREE.MathUtils.smoothstep(sky.progress, 0.3, 0.7);
+      orbs.forEach((orb, i) => {
+        const { x, y, depth } = ORBS[i];
+        const bob = reduce ? 0 : Math.sin(t * 0.7 + i * 2) * 0.016;
+        orb.position.set(x - 0.5 + look.x * depth, (0.5 - y) * ratio - look.y * depth + bob, 0);
       });
       renderer.render(scene, camera);
     };
 
-    // Draw only while the card is on screen and the tab is visible.
-    let running = false;
-    const setRunning = (on: boolean) => {
-      if (reduce || on === running) return;
-      running = on;
-      renderer.setAnimationLoop(on ? render : null);
+    // The canvas is a little wider than the photo; one world unit is always one photo width.
+    const resize = () => {
+      const { clientWidth: w, clientHeight: h } = el;
+      const unit = photo.clientWidth;
+      if (!w || !h || !unit) return;
+      renderer.setSize(w, h);
+      orbs.forEach((orb, i) => (orb.visible = !ORBS[i].wideOnly || window.innerWidth >= 1024));
+      ratio = photo.clientHeight / unit;
+      camera.left = -w / unit / 2;
+      camera.right = w / unit / 2;
+      camera.top = h / unit / 2;
+      camera.bottom = -h / unit / 2;
+      camera.updateProjectionMatrix();
+      render(performance.now());
     };
-    const inView = new IntersectionObserver(([entry]) => setRunning(entry.isIntersecting));
+
+    const onPointer = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return; // a tap would leave the orbs pushed aside
+      aim.x = (e.clientX / window.innerWidth) * 2 - 1;
+      aim.y = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+
+    // Draw only while the photo is on screen.
+    let running = false;
+    const inView = new IntersectionObserver(([entry]) => {
+      if (reduce || entry.isIntersecting === running) return;
+      running = entry.isIntersecting;
+      renderer.setAnimationLoop(running ? render : null);
+    });
     const sizes = new ResizeObserver(resize);
 
     let disposed = false;
-    const image = new window.Image();
-    image.src = profile.portrait;
-    image
-      .decode()
-      .then(() => {
-        if (disposed) return;
-        // Crop to the waist and fade the lower edge, so the photo melts into the hills instead of ending in a line.
-        const cut = document.createElement("canvas");
-        cut.width = image.naturalWidth;
-        cut.height = Math.min(image.naturalHeight, Math.round(image.naturalWidth * PHOTO_RATIO));
-        const ctx = cut.getContext("2d");
-        if (!ctx) return;
-        ctx.drawImage(image, 0, 0);
-        const fade = ctx.createLinearGradient(0, cut.height * 0.78, 0, cut.height);
-        fade.addColorStop(0, "rgba(0,0,0,0)");
-        fade.addColorStop(1, "rgba(0,0,0,1)");
-        ctx.globalCompositeOperation = "destination-out";
-        ctx.fillStyle = fade;
-        ctx.fillRect(0, 0, cut.width, cut.height);
-        const texture = new THREE.CanvasTexture(cut);
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        photoMaterial.map = texture;
-        photoMaterial.needsUpdate = true;
-        photo.visible = true;
-        resize();
-        render();
-        sizes.observe(el);
-        inView.observe(el);
-        window.addEventListener("pointermove", onPointer, { passive: true });
-        onReady();
-      })
-      .catch(() => {}); // Photo failed: keep the plain photo.
+    // Shaders compile in the background, so the page never freezes while the scene gets ready.
+    renderer.compileAsync(scene, camera).then(() => {
+      if (disposed) return;
+      sizes.observe(el);
+      inView.observe(el);
+      if (!reduce) window.addEventListener("pointermove", onPointer, { passive: true });
+      el.style.opacity = "1";
+    });
 
     return () => {
       disposed = true;
@@ -189,18 +159,21 @@ export default function PortraitScene({ onReady }: { onReady: () => void }) {
       inView.disconnect();
       sizes.disconnect();
       window.removeEventListener("pointermove", onPointer);
-      photoMaterial.map?.dispose();
-      env.dispose();
-      scene.traverse((o) => {
-        if (o instanceof THREE.Mesh) {
-          o.geometry.dispose();
-          (o.material as THREE.Material).dispose();
-        }
+      geometry.dispose();
+      [night, day].forEach((m) => {
+        m.matcap?.dispose();
+        m.dispose();
       });
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [onReady]);
+  }, []);
 
-  return <div ref={host} className="absolute inset-0" aria-hidden="true" />;
+  return (
+    <div
+      ref={host}
+      className="pointer-events-none absolute -inset-x-[16%] inset-y-0 opacity-0 transition-opacity duration-1000"
+      aria-hidden="true"
+    />
+  );
 }

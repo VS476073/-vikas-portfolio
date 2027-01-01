@@ -7,7 +7,7 @@ export default function Skills() {
   return (
     <section id="skills" className="wrap py-12">
       <SectionHeading title="What I do">
-        <p className="max-w-[440px] text-muted">
+        <p className="max-w-[27.5em] text-muted">
           From database to deployment, I own features end to end and keep them running.
         </p>
       </SectionHeading>

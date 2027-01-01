@@ -28,7 +28,7 @@ export default function Experience() {
               <div>
                 <h3 className="font-display text-body font-bold">{item.title}</h3>
                 <p className="text-label text-muted">{item.company}</p>
-                <p className="mt-4 max-w-[680px]">{item.description}</p>
+                <p className="mt-4 max-w-[42.5em]">{item.description}</p>
               </div>
             </Reveal>
           </li>

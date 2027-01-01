@@ -13,9 +13,10 @@ const stars = Array.from({ length: 90 }, (_, i) => {
     x: Math.round(rand(i + 1) * 1440),
     y: Math.round(rand(i + 101) * 620),
     r: rand(i + 201) > 0.85 ? 2.5 : 1.25,
-    cls: i % 3 === 0 ? "star-a" : i % 3 === 1 ? "star-b" : "",
   };
 });
+// Stars twinkle in three groups. Each group is one layer, so the browser only fades layers and never repaints the sky.
+const starLayers = ["star-a", "star-b", ""].map((cls, n) => ({ cls, stars: stars.filter((_, i) => i % 3 === n) }));
 
 const ridges = [
   "M0 150 C180 60 320 120 480 90 S800 10 980 80 1280 130 1440 50 V320 H0Z",
@@ -23,17 +24,32 @@ const ridges = [
   "M0 250 C220 200 420 270 680 230 S1120 200 1440 250 V320 H0Z",
 ];
 
-function Hills({ tints }: { tints: string[] }) {
+const mix = (violet: number) => `color-mix(in srgb, var(--violet) ${violet}%, var(--dusk))`;
+const ridgeTints = [
+  { night: mix(88), day: mix(20) },
+  { night: mix(94), day: mix(11) },
+  { night: mix(100), day: "var(--dusk)" },
+];
+
+/** One line of hills: the night colour with the day colour fading in on top. */
+function Ridge({ i }: { i: number }) {
   return (
-    <svg viewBox="0 0 1440 320" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-[32%] w-full">
-      {ridges.map((d, i) => (
-        <path key={d} d={d} fill={tints[i]} data-ridge={i} />
+    <div data-ridge={i} className="absolute inset-x-0 bottom-0 h-[32%] will-change-transform">
+      {(["night", "day"] as const).map((time) => (
+        <svg
+          key={time}
+          viewBox="0 0 1440 320"
+          preserveAspectRatio="none"
+          data-daylight={time === "day" ? "" : undefined}
+          data-dark-ridge={time === "night" ? "" : undefined}
+          className={`absolute inset-0 size-full ${time === "day" ? "opacity-0 will-change-[opacity]" : ""}`}
+        >
+          <path d={ridges[i]} fill={ridgeTints[i][time]} />
+        </svg>
       ))}
-    </svg>
+    </div>
   );
 }
-
-const mix = (violet: number) => `color-mix(in srgb, var(--violet) ${violet}%, var(--dusk))`;
 
 /**
  * Cinematic opening: the stage stays pinned while scrolling turns night into day.
@@ -48,7 +64,8 @@ export default function NightToDay({ children }: { children: ReactNode }) {
     if (!el) return;
     const html = document.documentElement;
     const setDay = (day: boolean) => {
-      html.dataset.sky = day ? "day" : "night";
+      const next = day ? "day" : "night";
+      if (html.dataset.sky !== next) html.dataset.sky = next;
     };
     const mm = gsap.matchMedia(el);
 
@@ -63,12 +80,12 @@ export default function NightToDay({ children }: { children: ReactNode }) {
           trigger: el,
           start: "top top",
           end: "bottom bottom",
-          scrub: 0.8,
+          scrub: 0.6,
           onUpdate: sync,
           onRefresh: sync,
         },
       });
-      tl.to("[data-night]", { yPercent: -24, autoAlpha: 0, duration: 0.3, ease: "power2.in" }, 0.08)
+      tl.to("[data-night]", { yPercent: -24, autoAlpha: 0, duration: 0.3, ease: "power1.in" }, 0.08)
         .to("[data-stars]", { autoAlpha: 0, yPercent: -12, duration: 0.45 }, 0.1)
         .to("[data-moon]", { y: "64vh", x: "-8vw", duration: 0.5, ease: "power1.in" }, 0)
         .fromTo("[data-glow]", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.18)
@@ -82,8 +99,9 @@ export default function NightToDay({ children }: { children: ReactNode }) {
           "[data-day]",
           { autoAlpha: 0, y: 96 },
           { autoAlpha: 1, y: 0, stagger: 0.06, duration: 0.2, ease: "power2.out" },
-          0.46
+          0.42
         )
+        .set("[data-dark-ridge]", { autoAlpha: 0 }, 0.74) // fully covered by now; hiding it avoids a dark hairline
         .to({}, { duration: 0.1 }); // a short hold on the finished day
       return () => {
         sky.progress = 0;
@@ -107,50 +125,56 @@ export default function NightToDay({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <section ref={root} id="home" className="relative bg-violet text-dusk cine:h-[240svh]">
+    <section ref={root} id="home" className="relative bg-violet text-dusk cine:h-[220svh]">
       <div className="relative overflow-hidden cine:sticky cine:top-0 cine:h-svh">
         <div aria-hidden="true" className="absolute inset-0">
           <div
             className="absolute inset-0"
             style={{ background: `linear-gradient(${mix(100)} 30%, ${mix(74)})` }}
           />
-          <svg
-            data-stars
-            viewBox="0 0 1440 900"
-            preserveAspectRatio="xMidYMin slice"
-            className="absolute inset-0 size-full"
-          >
-            {stars.map((s, i) => (
-              <circle key={i} cx={s.x} cy={s.y} r={s.r} className={s.cls} fill="var(--dusk)" />
+          <div data-stars className="absolute inset-0 will-change-transform">
+            {starLayers.map((layer) => (
+              <svg
+                key={layer.cls}
+                viewBox="0 0 1440 900"
+                preserveAspectRatio="xMidYMin slice"
+                className={`absolute inset-0 size-full ${layer.cls}`}
+              >
+                {layer.stars.map((s) => (
+                  <circle key={`${s.x}-${s.y}`} cx={s.x} cy={s.y} r={s.r} fill="var(--dusk)" />
+                ))}
+              </svg>
             ))}
-          </svg>
+          </div>
           <div
             data-glow
-            className="absolute inset-0 opacity-0"
+            className="absolute inset-0 opacity-0 will-change-[opacity]"
             style={{ background: `radial-gradient(90% 70% at 62% 88%, ${mix(12)}, ${mix(46)} 45%, transparent)` }}
           />
           <div
             data-moon
-            className="absolute right-[6%] top-[41%] size-24 max-lg:scale-50 lg:top-[14%] rounded-full"
+            className="absolute right-[6%] top-[41%] size-24 max-lg:scale-50 lg:top-[14%] rounded-full will-change-transform"
             style={{ boxShadow: "inset -20px -12px 0 0 var(--dusk), 0 0 96px 0 color-mix(in srgb, var(--dusk) 24%, transparent)" }}
           />
           <div
             data-daylight
-            className="absolute inset-0 opacity-0"
+            className="absolute inset-0 opacity-0 will-change-[opacity]"
             style={{ background: "linear-gradient(var(--dusk) 30%, var(--dusk-light))" }}
           />
-          <div data-sun className="absolute -right-36 top-[40%] hidden size-96 opacity-0 max-lg:scale-75 lg:-right-8 lg:top-[4%] cine:block">
+          <div data-sun className="absolute -right-36 top-[40%] hidden size-96 opacity-0 max-lg:scale-75 lg:-right-8 lg:-top-4 cine:block will-change-transform">
             <div
               className="size-full rounded-full"
               style={{ background: "radial-gradient(circle, white 20%, color-mix(in srgb, white 40%, transparent) 22%, transparent 70%)" }}
             />
           </div>
-          <Hills tints={[mix(88), mix(94), mix(100)]} />
-          <div data-daylight className="absolute inset-0 opacity-0">
-            <Hills tints={[mix(20), mix(11), "var(--dusk)"]} />
-          </div>
+          <Ridge i={0} />
+          <Ridge i={1} />
         </div>
         {children}
+        {/* The nearest hill rolls in front of the photo, so it stands in the scene instead of ending in a cut line. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <Ridge i={2} />
+        </div>
       </div>
     </section>
   );

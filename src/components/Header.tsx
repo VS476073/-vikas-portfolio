@@ -63,7 +63,7 @@ export default function Header() {
       />
       <div className="wrap flex h-20 items-center justify-between gap-4">
         <a href="#home" className="flex items-center gap-2 font-display text-label font-bold" aria-label={`${profile.name}, back to top`}>
-          <Image src={profile.avatar} alt="" width={48} height={48} className="size-10 rounded-full bg-dusk object-cover" />
+          <Image src={profile.avatar} alt="" width={48} height={48} className="size-10 rounded-full bg-dusk-light object-cover ring-2 ring-current" />
           <span>{profile.name}</span>
         </a>
 
