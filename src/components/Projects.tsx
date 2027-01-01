@@ -27,15 +27,15 @@ function ProjectCard({ project, index, featured }: { project: Project; index: nu
         {/* Decorative sky panel: the moon slides behind the glass tile on hover. */}
         <div
           aria-hidden="true"
-          className={`relative grid h-48 place-items-center overflow-hidden bg-violet lg:h-64 ${featured ? "lg:h-full" : ""}`}
+          className={`relative grid h-48 place-items-center overflow-hidden bg-violet ${featured ? "lg:h-full lg:min-h-64" : ""}`}
         >
           <span className="size-48 [grid-area:1/1] -translate-x-16 -translate-y-8 rounded-full bg-dusk/40 transition-transform duration-700 ease-out group-hover:translate-x-16 group-hover:translate-y-8" />
-          <span className="glass relative grid size-32 [grid-area:1/1] place-items-center rounded-[24px] text-dusk transition-transform duration-700 ease-out group-hover:-rotate-6 group-hover:scale-110">
-            <Icon className="size-12" strokeWidth={1.5} />
+          <span className="glass relative grid size-24 [grid-area:1/1] place-items-center rounded-[24px] text-dusk transition-transform duration-700 ease-out group-hover:-rotate-6 group-hover:scale-110">
+            <Icon className="size-10" strokeWidth={1.5} />
           </span>
         </div>
 
-        <div className="flex flex-col gap-4 p-6 lg:p-12">
+        <div className="flex flex-col gap-4 p-6 lg:p-8">
           <div>
             <h3 className="font-display text-body font-bold">{project.title}</h3>
             <p className="text-label text-muted">{project.period}</p>
@@ -43,7 +43,7 @@ function ProjectCard({ project, index, featured }: { project: Project; index: nu
           <p>{project.description}</p>
           <ul className="flex flex-wrap gap-2">
             {project.tech.map((t) => (
-              <li key={t} className="rounded-[16px] bg-dusk px-4 py-2 text-label font-medium">
+              <li key={t} className="flex h-8 items-center rounded-[16px] bg-dusk px-4 text-label font-medium">
                 {t}
               </li>
             ))}
@@ -72,7 +72,7 @@ export default function Projects() {
   const visible = projects.filter((p) => filter === "all" || p.category === filter);
 
   return (
-    <section id="projects" className="wrap py-12 lg:py-24">
+    <section id="projects" className="wrap py-12">
       <SectionHeading title="Projects">
         <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-2">
           {projectFilters.map((f) => (

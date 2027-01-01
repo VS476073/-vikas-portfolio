@@ -116,7 +116,7 @@ export default function PortfolioChatbot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? undefined : { opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
-            className="flex h-[min(640px,calc(100svh-176px))] w-[min(calc(100vw-32px),560px)] flex-col overflow-hidden rounded-[24px] bg-dusk-light text-violet shadow-2xl ring-1 ring-line"
+            className="flex h-[min(560px,calc(100svh-176px))] w-[min(calc(100vw-32px),400px)] flex-col overflow-hidden rounded-[24px] bg-dusk-light text-violet shadow-2xl ring-1 ring-line"
           >
             <header className="flex items-center justify-between gap-4 bg-violet p-4 text-dusk">
               <p className="flex items-center gap-2 font-display text-label font-bold">
@@ -188,9 +188,9 @@ export default function PortfolioChatbot() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? "Close AI assistant" : "Open AI assistant"}
-        className="btn btn-solid ring-2 ring-dusk"
+        className="btn btn-solid ring-2 ring-dusk max-sm:w-12 max-sm:px-0"
       >
-        {open ? "Close" : "Ask AI"}
+        <span className="max-sm:sr-only">{open ? "Close" : "Ask AI"}</span>
         {open ? <X className="size-6" aria-hidden="true" /> : <MessageSquare className="size-6" aria-hidden="true" />}
       </button>
     </div>

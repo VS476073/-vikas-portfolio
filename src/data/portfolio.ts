@@ -126,7 +126,7 @@ export const projects: Project[] = [
     id: 2,
     title: "Portfolio Website",
     period: "Personal project",
-    description: "This website, with a 3D glass card, a night-to-day scroll scene and a responsive layout.",
+    description: "This website, with a 3D hero, a night-to-day scroll scene and a responsive layout.",
     github: "https://github.com/example/developer-portfolio",
     tech: ["Next.js", "TypeScript", "Three.js", "GSAP", "Tailwind CSS"],
     category: "personal",

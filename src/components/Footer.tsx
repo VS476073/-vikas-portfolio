@@ -8,7 +8,7 @@ export default function Footer() {
   return (
     <footer className="bg-violet text-dusk">
       <div className="wrap">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line-night py-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line-night pb-24 pt-8">
           <p className="text-label text-muted-night">
             &copy; {new Date().getFullYear()} {profile.name}
           </p>

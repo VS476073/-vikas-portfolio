@@ -5,9 +5,9 @@ import SectionHeading from "./SectionHeading";
 
 export default function Skills() {
   return (
-    <section id="skills" className="wrap py-12 lg:py-24">
+    <section id="skills" className="wrap py-12">
       <SectionHeading title="What I do">
-        <p className="max-w-[560px] text-muted">
+        <p className="max-w-[440px] text-muted">
           From database to deployment, I own features end to end and keep them running.
         </p>
       </SectionHeading>
@@ -16,21 +16,21 @@ export default function Skills() {
         {skillGroups.map((group, i) => (
           <li key={group.label}>
             <Reveal delay={(i % 2) * 0.1} className="h-full">
-              <article className="group flex h-full flex-col gap-4 rounded-[24px] bg-dusk-light p-6 transition-colors duration-500 hover:bg-violet hover:text-dusk lg:p-12">
+              <article className="group flex h-full flex-col gap-4 rounded-[24px] bg-dusk-light p-6 transition-colors duration-500 hover:bg-violet hover:text-dusk lg:p-8">
                 <h3 className="font-display text-body font-bold">{group.title}</h3>
                 <p className="text-label text-muted transition-colors duration-500 group-hover:text-muted-night">
                   {group.blurb}
                 </p>
-                <ul className="mt-auto flex flex-wrap gap-2 pt-4 lg:pt-8">
+                <ul className="mt-auto flex flex-wrap gap-2 pt-4">
                   {group.skills.map((skill) => (
                     <li
                       key={skill.name}
-                      className="inline-flex items-center gap-2 rounded-[16px] bg-dusk px-4 py-2 text-label font-medium text-violet"
+                      className="inline-flex h-8 items-center gap-2 rounded-[16px] bg-dusk px-4 text-label font-medium text-violet"
                     >
                       {skill.name}
                       {skill.assessed && (
                         <>
-                          <BadgeCheck className="size-6" aria-hidden="true" />
+                          <BadgeCheck className="size-5" aria-hidden="true" />
                           <span className="sr-only">(LinkedIn Skill Assessment passed)</span>
                         </>
                       )}

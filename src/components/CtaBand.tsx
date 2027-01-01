@@ -10,7 +10,7 @@ export default function CtaBand() {
         href="#contact"
         variant="cta"
         icon={ArrowRight}
-        className="btn-poster w-full font-display text-headline font-extrabold tracking-[-0.04em]"
+        className="btn-poster w-full font-display text-headline font-extrabold tracking-[-0.02em]"
       >
         Start a project
       </Button>

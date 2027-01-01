@@ -63,8 +63,8 @@ export default function Button({
       {iconOnly ? <span className="sr-only">{children}</span> : <span aria-live={successLabel ? "polite" : undefined}>{text}</span>}
       {Icon && (
         <span className="btn-glyph" aria-hidden="true">
-          <Icon className="btn-glyph-idle size-6" />
-          <Check className="btn-glyph-done size-6" strokeWidth={3} />
+          <Icon className="btn-glyph-idle size-5" />
+          <Check className="btn-glyph-done size-5" strokeWidth={3} />
         </span>
       )}
     </>

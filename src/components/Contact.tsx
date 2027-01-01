@@ -36,7 +36,7 @@ const inputClass = (invalid: boolean) =>
 function FieldError({ id, text }: { id: string; text?: string }) {
   return text ? (
     <p id={id} role="alert" className="mt-2 flex items-center gap-2 text-label font-semibold">
-      <CircleAlert className="size-6 shrink-0" aria-hidden="true" />
+      <CircleAlert className="size-5 shrink-0" aria-hidden="true" />
       {text}
     </p>
   ) : null;
@@ -105,7 +105,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="relative mt-12 bg-violet text-dusk">
+    <section id="contact" className="relative mt-12 bg-violet lg:mt-24 text-dusk">
       {/* The same hills as the opening scene: night comes back for the last section. */}
       <svg
         aria-hidden="true"
@@ -117,7 +117,7 @@ export default function Contact() {
       </svg>
       <div className="wrap grid gap-12 py-12 lg:grid-cols-2 lg:gap-24 lg:py-24">
         <Reveal className="flex flex-col items-start gap-6 lg:gap-8">
-          <h2 className="font-display text-headline font-extrabold tracking-[-0.04em]">Let&apos;s talk</h2>
+          <h2 className="font-display text-headline font-extrabold tracking-[-0.02em]">Let&apos;s talk</h2>
           <p>Email is the best way to reach me. You can also find me on LinkedIn and GitHub.</p>
           <ul className="flex flex-col gap-4 text-label">
             <li>
@@ -127,12 +127,12 @@ export default function Contact() {
             </li>
             <li>
               <a className="flex items-center gap-2 underline-offset-8 hover:underline" href={profile.phoneHref}>
-                <Phone className="size-6 shrink-0" aria-hidden="true" />
+                <Phone className="size-5 shrink-0" aria-hidden="true" />
                 {profile.phone}
               </a>
             </li>
             <li className="flex items-center gap-2">
-              <MapPin className="size-6 shrink-0" aria-hidden="true" />
+              <MapPin className="size-5 shrink-0" aria-hidden="true" />
               {profile.location}
             </li>
           </ul>
@@ -149,7 +149,7 @@ export default function Contact() {
           <form
             onSubmit={onSubmit}
             noValidate
-            className="flex flex-col gap-6 rounded-[24px] bg-dusk p-6 text-violet lg:p-12"
+            className="flex flex-col gap-6 rounded-[24px] bg-dusk p-6 text-violet lg:p-8"
             aria-label="Contact form"
           >
             {fields.map((f) => (

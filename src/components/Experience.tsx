@@ -12,7 +12,7 @@ export default function Experience() {
   const draw = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
 
   return (
-    <section id="experience" className="wrap py-12 lg:py-24">
+    <section id="experience" className="wrap py-12">
       <SectionHeading title="Experience" />
       <ol ref={ref} className="relative flex flex-col gap-12">
         <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 rounded-full bg-line" />
@@ -22,13 +22,13 @@ export default function Experience() {
           style={{ scaleY: draw }}
         />
         {timeline.map((item) => (
-          <li key={item.title} className="pl-6 lg:pl-12">
+          <li key={item.title} className="pl-6 lg:pl-8">
             <Reveal className="grid gap-2 lg:grid-cols-[1fr_2fr] lg:gap-8">
               <p className="text-label text-muted">{item.year}</p>
               <div>
                 <h3 className="font-display text-body font-bold">{item.title}</h3>
                 <p className="text-label text-muted">{item.company}</p>
-                <p className="mt-4 max-w-[800px]">{item.description}</p>
+                <p className="mt-4 max-w-[680px]">{item.description}</p>
               </div>
             </Reveal>
           </li>

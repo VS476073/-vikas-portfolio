@@ -31,14 +31,14 @@
   --color-line: var(--line);
   --color-line-night: var(--line-night);
 
-  /* 3 sizes: 124 / 30 / 26px at 1440px wide, scaling down to phones. */
+  /* 3 sizes: 64 / 20 / 16px at 1440px wide, scaling down to phones. */
   --text-*: initial;
-  --text-headline: clamp(40px, min(18.6px + 7.32vw, 15svh), 124px);
-  --text-headline--line-height: 1;
-  --text-body: clamp(18px, 14.58px + 1.0715vw, 30px);
-  --text-body--line-height: 1.4;
-  --text-label: clamp(16px, 13.15px + 0.893vw, 26px);
-  --text-label--line-height: 1.4;
+  --text-headline: clamp(40px, 33.2px + 2.143vw, 64px);
+  --text-headline--line-height: 1.1;
+  --text-body: clamp(18px, 17.5px + 0.18vw, 20px);
+  --text-body--line-height: 1.6;
+  --text-label: 16px;
+  --text-label--line-height: 1.5;
 
   /* 2 fonts */
   --font-sans: var(--font-inter), system-ui, sans-serif;
@@ -54,7 +54,7 @@
     color: var(--violet);
     font-family: var(--font-inter), system-ui, sans-serif;
     font-size: var(--text-body);
-    line-height: 1.4;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
@@ -75,7 +75,7 @@
 @layer components {
   .wrap {
     width: 100%;
-    max-width: 1440px;
+    max-width: 1296px;
     margin-inline: auto;
     padding-inline: 24px;
   }
@@ -93,7 +93,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 56px;
+    min-height: 48px;
     padding: 8px 24px;
     border-radius: 16px;
     font-size: var(--text-label);
@@ -109,7 +109,7 @@
       box-shadow 0.35s;
   }
   .btn-icon {
-    width: 56px;
+    width: 48px;
     padding: 8px;
   }
   .btn-cta {
@@ -165,13 +165,13 @@
     padding: 48px 24px;
     border-radius: 24px;
     font-size: var(--text-headline);
-    line-height: 1;
+    line-height: 1.1;
     white-space: normal;
     text-align: left;
   }
   @media (min-width: 1024px) {
     .btn-poster {
-      padding: 96px 48px;
+      padding: 48px;
     }
   }
   .btn-poster:active {

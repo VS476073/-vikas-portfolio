@@ -1,18 +1,16 @@
 "use client";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { profile } from "../data/portfolio";
 import { sky } from "../lib/sky";
 
-const CARD = { w: 3, h: 3.7, d: 0.16 };
-const PLATE = { w: 2.68, h: 0.86 };
-const VIEW = { w: 3.9, h: 4.9 }; // world units that must always fit in the canvas
-const PHOTO_RATIO = 1240 / 1024; // head to waist; the cut edge hides behind the name plate
+const PLATE = { w: 1.9, h: 0.62 };
+const VIEW = { w: 3.9, h: 5 }; // world units that must always fit in the canvas
+const PHOTO_RATIO = 1400 / 1024; // height / width of the part shown, head to waist
 
 const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-/** Soft studio light made only from the brand tints, so reflections in the glass stay on palette. */
+/** Soft studio light made only from the brand tints, so reflections stay on palette. */
 function buildEnvironment(renderer: THREE.WebGLRenderer, dusk: THREE.Color, violet: THREE.Color) {
   const room = new THREE.Scene();
   room.background = violet.clone().multiplyScalar(0.6);
@@ -41,10 +39,10 @@ function buildEnvironment(renderer: THREE.WebGLRenderer, dusk: THREE.Color, viol
 }
 
 /**
- * Frosted glass ID card in WebGL. It tilts towards the cursor, its light follows the cursor,
+ * The photo with a floating name card in WebGL. It tilts towards the cursor, its light follows the cursor,
  * and it turns with the night-to-day scroll. Calls onReady once the first full frame is drawn.
  */
-export default function GlassCardScene({ onReady }: { onReady: () => void }) {
+export default function PortraitScene({ onReady }: { onReady: () => void }) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -54,7 +52,7 @@ export default function GlassCardScene({ onReady }: { onReady: () => void }) {
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
     } catch {
-      return; // No WebGL: the CSS card underneath stays visible.
+      return; // No WebGL: the plain photo underneath stays visible.
     }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dusk = new THREE.Color(cssVar("--dusk"));
@@ -71,44 +69,17 @@ export default function GlassCardScene({ onReady }: { onReady: () => void }) {
     const rig = new THREE.Group();
     scene.add(rig);
 
-    // Glass slab
-    const glass = new THREE.Mesh(
-      new RoundedBoxGeometry(CARD.w, CARD.h, CARD.d, 8, 0.08),
-      new THREE.MeshPhysicalMaterial({
-        color: dusk,
-        transmission: 1,
-        thickness: 0.9,
-        ior: 1.45,
-        roughness: 0.22,
-        clearcoat: 1,
-        clearcoatRoughness: 0.08,
-        iridescence: 0.35,
-        envMapIntensity: 1.1,
-      })
-    );
-    rig.add(glass);
-
-    // Bright rim, which is what makes the edge read as cut glass
-    const outline = new THREE.Shape();
-    const [hw, hh, r] = [CARD.w / 2, CARD.h / 2, 0.08];
-    outline.moveTo(-hw + r, -hh);
-    outline.lineTo(hw - r, -hh).quadraticCurveTo(hw, -hh, hw, -hh + r);
-    outline.lineTo(hw, hh - r).quadraticCurveTo(hw, hh, hw - r, hh);
-    outline.lineTo(-hw + r, hh).quadraticCurveTo(-hw, hh, -hw, hh - r);
-    outline.lineTo(-hw, -hh + r).quadraticCurveTo(-hw, -hh, -hw + r, -hh);
-    const rim = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(outline.getPoints(12)),
-      new THREE.LineBasicMaterial({ color: dusk, transparent: true, opacity: 0.9 })
-    );
-    rim.position.z = CARD.d / 2 + 0.002;
-    rig.add(rim);
-
-    // Orbs behind the slab, so there is something for the glass to bend
-    const orbMaterial = new THREE.MeshStandardMaterial({ color: violet.clone().lerp(dusk, 0.36), roughness: 0.25 });
+    // Glossy orbs floating around the photo for depth
+    const orbMaterial = new THREE.MeshPhysicalMaterial({
+      color: violet.clone().offsetHSL(0, 0, 0.2),
+      roughness: 0.2,
+      clearcoat: 1,
+      envMapIntensity: 0.7,
+    });
     const orbs = [
-      { p: [-1.35, 1.35, -1], s: 0.62 },
-      { p: [1.45, -0.75, -0.9], s: 0.46 },
-      { p: [1.2, 1.9, -1.3], s: 0.22 },
+      { p: [-1.55, 0.95, -0.8], s: 0.42 },
+      { p: [1.7, 0.1, -0.8], s: 0.28 },
+      { p: [1.25, 1.75, -0.8], s: 0.16 },
     ].map(({ p, s }) => {
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(s, 48, 32), orbMaterial);
       mesh.position.set(p[0], p[1], p[2]);
@@ -120,20 +91,19 @@ export default function GlassCardScene({ onReady }: { onReady: () => void }) {
     pointerLight.position.set(0, 1, 3);
     scene.add(pointerLight, new THREE.AmbientLight(dusk, 0.5));
 
-    // Photo, standing in front of the glass with the head above its top edge
+    // The cut-out photo stands on the bottom edge, with nothing behind it but the sky
     const photoMaterial = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false });
-    const photoW = 2.86;
-    const photoH = photoW * PHOTO_RATIO;
-    const photo = new THREE.Mesh(new THREE.PlaneGeometry(photoW, photoH), photoMaterial);
-    photo.position.set(0, -CARD.h / 2 + 0.55 + photoH / 2, 0.2);
+    const photoH = 4.7;
+    const photo = new THREE.Mesh(new THREE.PlaneGeometry(photoH / PHOTO_RATIO, photoH), photoMaterial);
+    photo.position.y = -VIEW.h / 2 + photoH / 2;
     photo.renderOrder = 1;
     photo.visible = false;
     rig.add(photo);
 
     // Name plate, drawn to a canvas so it stays part of the 3D card
     const plateCanvas = document.createElement("canvas");
-    plateCanvas.width = 1340;
-    plateCanvas.height = 430;
+    plateCanvas.width = 1140;
+    plateCanvas.height = 372;
     const plateTexture = new THREE.CanvasTexture(plateCanvas);
     plateTexture.colorSpace = THREE.SRGBColorSpace;
     plateTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -141,8 +111,9 @@ export default function GlassCardScene({ onReady }: { onReady: () => void }) {
       new THREE.PlaneGeometry(PLATE.w, PLATE.h),
       new THREE.MeshBasicMaterial({ map: plateTexture, transparent: true, toneMapped: false })
     );
-    plate.position.set(0, -CARD.h / 2 + 0.16 + PLATE.h / 2, 0.38);
+    plate.position.set(0, -VIEW.h / 2 + 0.45 + PLATE.h / 2, 0.45);
     plate.renderOrder = 2;
+    const plateY = plate.position.y;
     rig.add(plate);
 
     const drawPlate = (pxPerUnit: number) => {
@@ -157,10 +128,9 @@ export default function GlassCardScene({ onReady }: { onReady: () => void }) {
       ctx.beginPath();
       ctx.roundRect(4, 4, w - 8, h - 8, 48);
       ctx.fillStyle = cssVar("--violet");
-      ctx.globalAlpha = 0.92;
-      ctx.fill();
-      ctx.globalAlpha = 0.5;
-      ctx.lineWidth = 5;
+            ctx.fill();
+      ctx.globalAlpha = 0.4;
+      ctx.lineWidth = 4;
       ctx.strokeStyle = cssVar("--dusk");
       ctx.stroke();
       ctx.globalAlpha = 1;
@@ -169,7 +139,7 @@ export default function GlassCardScene({ onReady }: { onReady: () => void }) {
       ctx.textBaseline = "middle";
       ctx.font = `700 ${toCanvas(bodyPx)}px ${body.getPropertyValue("--font-sora")}`;
       ctx.fillText(profile.name, w / 2, h * 0.34);
-      ctx.font = `500 ${toCanvas(bodyPx * 0.867)}px ${body.getPropertyValue("--font-inter")}`;
+      ctx.font = `500 ${toCanvas(bodyPx * 0.8)}px ${body.getPropertyValue("--font-inter")}`;
       ctx.fillText(profile.role, w / 2, h * 0.7);
       plateTexture.needsUpdate = true;
     };
@@ -200,11 +170,10 @@ export default function GlassCardScene({ onReady }: { onReady: () => void }) {
       const t = time / 1000;
       look.x += (aim.x - look.x) * 0.07;
       look.y += (aim.y - look.y) * 0.07;
-      const turn = reduce ? 0 : Math.sin(sky.progress * Math.PI) * -0.55;
-      rig.rotation.y = look.x * 0.42 + turn + (reduce ? -0.16 : Math.sin(t * 0.6) * 0.05);
-      rig.rotation.x = look.y * 0.24;
-      rig.position.y = -0.18 + (reduce ? 0 : Math.sin(t * 0.9) * 0.05);
-      photo.position.x = look.x * 0.06;
+      const turn = reduce ? 0 : Math.sin(sky.progress * Math.PI) * -0.4;
+      rig.rotation.y = look.x * 0.28 + turn + (reduce ? 0 : Math.sin(t * 0.6) * 0.03);
+      rig.rotation.x = look.y * 0.1;
+      plate.position.y = plateY + (reduce ? 0 : Math.sin(t * 0.9) * 0.04);
       pointerLight.position.x = look.x * 3;
       pointerLight.position.y = -look.y * 3;
       orbs.forEach(({ mesh, y }, i) => {
@@ -229,13 +198,22 @@ export default function GlassCardScene({ onReady }: { onReady: () => void }) {
     Promise.all([image.decode(), document.fonts.ready])
       .then(() => {
         if (disposed) return;
-        const texture = new THREE.Texture(image);
+        // Crop to the waist and fade the lower edge, so the photo melts into the hills instead of ending in a line.
+        const cut = document.createElement("canvas");
+        cut.width = image.naturalWidth;
+        cut.height = Math.min(image.naturalHeight, Math.round(image.naturalWidth * PHOTO_RATIO));
+        const ctx = cut.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(image, 0, 0);
+        const fade = ctx.createLinearGradient(0, cut.height * 0.76, 0, cut.height * 0.92);
+        fade.addColorStop(0, "rgba(0,0,0,0)");
+        fade.addColorStop(1, "rgba(0,0,0,1)");
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.fillStyle = fade;
+        ctx.fillRect(0, 0, cut.width, cut.height);
+        const texture = new THREE.CanvasTexture(cut);
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        const crop = Math.min(1, (PHOTO_RATIO * image.naturalWidth) / image.naturalHeight);
-        texture.repeat.set(1, crop);
-        texture.offset.set(0, 1 - crop);
-        texture.needsUpdate = true;
         photoMaterial.map = texture;
         photoMaterial.needsUpdate = true;
         photo.visible = true;
@@ -246,7 +224,7 @@ export default function GlassCardScene({ onReady }: { onReady: () => void }) {
         window.addEventListener("pointermove", onPointer, { passive: true });
         onReady();
       })
-      .catch(() => {}); // Photo failed: keep the CSS card.
+      .catch(() => {}); // Photo failed: keep the plain photo.
 
     return () => {
       disposed = true;
@@ -258,7 +236,7 @@ export default function GlassCardScene({ onReady }: { onReady: () => void }) {
       plateTexture.dispose();
       env.dispose();
       scene.traverse((o) => {
-        if (o instanceof THREE.Mesh || o instanceof THREE.Line) {
+        if (o instanceof THREE.Mesh) {
           o.geometry.dispose();
           (o.material as THREE.Material).dispose();
         }
