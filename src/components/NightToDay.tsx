@@ -131,7 +131,7 @@ export default function NightToDay({ children }: { children: ReactNode }) {
           />
           <div
             data-moon
-            className="absolute right-[6%] top-[30%] size-24 max-lg:scale-50 lg:top-[14%] rounded-full"
+            className="absolute right-[6%] top-[41%] size-24 max-lg:scale-50 lg:top-[14%] rounded-full"
             style={{ boxShadow: "inset -20px -12px 0 0 var(--dusk), 0 0 96px 0 color-mix(in srgb, var(--dusk) 24%, transparent)" }}
           />
           <div
@@ -139,7 +139,7 @@ export default function NightToDay({ children }: { children: ReactNode }) {
             className="absolute inset-0 opacity-0"
             style={{ background: "linear-gradient(var(--dusk) 30%, var(--dusk-light))" }}
           />
-          <div data-sun className="absolute -right-24 top-[40%] hidden size-96 opacity-0 max-lg:scale-75 lg:-right-8 lg:top-[4%] cine:block">
+          <div data-sun className="absolute -right-36 top-[40%] hidden size-96 opacity-0 max-lg:scale-75 lg:-right-8 lg:top-[4%] cine:block">
             <div
               className="size-full rounded-full"
               style={{ background: "radial-gradient(circle, white 20%, color-mix(in srgb, white 40%, transparent) 22%, transparent 70%)" }}

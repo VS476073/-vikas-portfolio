@@ -17,7 +17,7 @@ export default function Portrait() {
       <div
         className={`absolute inset-0 grid place-items-center transition-opacity duration-500 ${ready ? "opacity-0" : ""}`}
       >
-        <div className="absolute bottom-0 aspect-[1024/1290] h-[90%] max-w-full">
+        <div className="absolute bottom-0 aspect-[1024/1290] h-[90%] max-w-full max-lg:translate-x-[8%]">
           <div className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(#000_78%,transparent)]">
             <Image
               src={profile.portrait}

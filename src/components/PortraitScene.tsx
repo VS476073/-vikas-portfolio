@@ -107,12 +107,17 @@ export default function PortraitScene({ onReady }: { onReady: () => void }) {
       const viewH = Math.max(VIEW.h, VIEW.w / camera.aspect);
       camera.position.z = viewH / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       camera.updateProjectionMatrix();
+      // The head sits left of centre in the picture, so stacked layouts line up on the face instead.
+      const stacked = window.innerWidth < 1024;
+      photo.position.x = stacked ? 0.3 : 0;
+      orbs[1].y = stacked ? 0.55 : 0.1;
       if (reduce) render();
     };
 
     // The cursor is tracked over the whole window so the card always answers to it.
     const aim = { x: 0, y: 0 };
     const onPointer = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return; // a tap would leave the photo tilted
       aim.x = (e.clientX / window.innerWidth) * 2 - 1;
       aim.y = (e.clientY / window.innerHeight) * 2 - 1;
     };
