@@ -21,17 +21,17 @@ function ProjectCard({ project, index, featured }: { project: Project; index: nu
     >
       <article
         className={`group grid h-full overflow-hidden rounded-[24px] bg-dusk-light ${
-          featured ? "lg:grid-cols-2" : "grid-rows-[auto_1fr]"
+          featured ? "lg:grid-cols-[1fr_2fr]" : "grid-rows-[auto_1fr]"
         }`}
       >
         {/* Decorative sky panel: the moon slides behind the glass tile on hover. */}
         <div
           aria-hidden="true"
-          className={`relative grid h-48 place-items-center overflow-hidden bg-violet ${featured ? "lg:h-full lg:min-h-64" : ""}`}
+          className={`relative grid h-36 place-items-center overflow-hidden bg-violet ${featured ? "lg:h-full lg:min-h-48" : ""}`}
         >
-          <span className="size-48 [grid-area:1/1] -translate-x-16 -translate-y-8 rounded-full bg-dusk/40 transition-transform duration-700 ease-out group-hover:translate-x-16 group-hover:translate-y-8" />
-          <span className="glass relative grid size-24 [grid-area:1/1] place-items-center rounded-[24px] text-dusk transition-transform duration-700 ease-out group-hover:-rotate-6 group-hover:scale-110">
-            <Icon className="size-10" strokeWidth={1.5} />
+          <span className="size-36 [grid-area:1/1] -translate-x-12 -translate-y-6 rounded-full bg-dusk/40 transition-transform duration-700 ease-out group-hover:translate-x-12 group-hover:translate-y-6" />
+          <span className="glass relative grid size-20 [grid-area:1/1] place-items-center rounded-[24px] text-dusk transition-transform duration-700 ease-out group-hover:-rotate-6 group-hover:scale-110">
+            <Icon className="size-8" strokeWidth={1.5} />
           </span>
         </div>
 

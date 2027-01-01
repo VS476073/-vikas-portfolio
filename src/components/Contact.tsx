@@ -117,7 +117,7 @@ export default function Contact() {
       </svg>
       <div className="wrap grid gap-12 py-12 lg:grid-cols-2 lg:gap-24 lg:py-24">
         <Reveal className="flex flex-col items-start gap-6 lg:gap-8">
-          <h2 className="font-display text-headline font-extrabold tracking-[-0.02em]">Let&apos;s talk</h2>
+          <h2 className="font-display text-title font-extrabold tracking-[-0.02em]">Let&apos;s talk</h2>
           <p>Email is the best way to reach me. You can also find me on LinkedIn and GitHub.</p>
           <ul className="flex flex-col gap-4 text-label">
             <li>

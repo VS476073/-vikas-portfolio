@@ -18,7 +18,7 @@ const ORBS = [
  * Paints how a glossy ball looks (body shading, two window reflections, a rim). The 3D orbs wear this picture as their
  * "matcap", which looks like studio light but costs almost nothing, so the page does not stall while it loads.
  */
-function paintBall(light: THREE.Color, body: THREE.Color, shade: THREE.Color, shine: number) {
+function paintBall(light: THREE.Color, body: THREE.Color, shade: THREE.Color, rim: THREE.Color, shine: number) {
   const size = 256;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
@@ -31,7 +31,7 @@ function paintBall(light: THREE.Color, body: THREE.Color, shade: THREE.Color, sh
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, size, size);
     ctx.lineCap = "round";
-    ctx.filter = "blur(4px)";
+    ctx.filter = "blur(2px)";
     const arc = (from: number, to: number, width: number, alpha: number) => {
       ctx.beginPath();
       ctx.arc(size / 2, size / 2, size * 0.34, from * Math.PI, to * Math.PI);
@@ -42,6 +42,12 @@ function paintBall(light: THREE.Color, body: THREE.Color, shade: THREE.Color, sh
     arc(1.08, 1.36, 20, 0.75); // window, upper left
     arc(1.46, 1.56, 12, 0.5); // window, top
     arc(0.12, 0.4, 10, 0.25); // light bouncing back, lower right
+    // A thin bright rim keeps the edge crisp against the sky.
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size * 0.485, 0, Math.PI * 2);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = rim.getStyle();
+    ctx.stroke();
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -79,11 +85,11 @@ export default function PortraitScene() {
     const white = new THREE.Color(1, 1, 1);
     const tint = (from: THREE.Color, to: THREE.Color, amount: number) => from.clone().lerp(to, amount);
     const night = new THREE.MeshMatcapMaterial({
-      matcap: paintBall(violet.clone().offsetHSL(0, 0, 0.34), violet.clone().offsetHSL(0, 0, 0.2), violet, 0.8),
+      matcap: paintBall(violet.clone().offsetHSL(0, 0, 0.34), violet.clone().offsetHSL(0, 0, 0.2), violet.clone().offsetHSL(0, 0, 0.06), tint(violet, dusk, 0.45), 0.8),
     });
     // The day look lies on top of the night look and fades in with the sunrise.
     const day = new THREE.MeshMatcapMaterial({
-      matcap: paintBall(white, tint(dusk, white, 0.55), tint(dusk, violet, 0.22), 1),
+      matcap: paintBall(white, tint(dusk, white, 0.55), tint(dusk, violet, 0.14), tint(dusk, violet, 0.3), 1),
       transparent: true,
       opacity: 0,
     });

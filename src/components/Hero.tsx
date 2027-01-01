@@ -12,7 +12,7 @@ export default function Hero() {
     <NightToDay>
       <div className="wrap relative flex h-full flex-col gap-6 pt-24 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-8 lg:pb-0">
         {/* Night and day copy share one grid cell while the scene is pinned. */}
-        <div className="grid items-start gap-12 lg:items-center cine:gap-0">
+        <div className="grid items-start gap-12 lg:items-center cine:gap-0 min-[1920px]:pt-48">
           <div data-night className="cine:[grid-area:1/1]">
             <h1 className="font-display text-headline font-extrabold tracking-[-0.02em]">
               <span className="block max-w-[11em] text-balance">I build web apps businesses rely on</span>
@@ -39,7 +39,7 @@ export default function Hero() {
               {stats.map((s) => (
                 <div key={s.label} className="flex flex-col">
                   <dt className="order-2 text-label">{s.label}</dt>
-                  <dd className="order-1 font-display text-headline font-extrabold tracking-[-0.02em]">
+                  <dd className="order-1 font-display text-title font-extrabold tracking-[-0.02em]">
                     <CountUp value={s.value} suffix={s.suffix} />
                   </dd>
                 </div>

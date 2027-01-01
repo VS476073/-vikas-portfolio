@@ -7,14 +7,15 @@ import { sky } from "../lib/sky";
 gsap.registerPlugin(ScrollTrigger);
 
 // Fixed "random" star field, so server and browser draw the same sky.
+// Small and few, and none behind the header or the headline, where they would look like specks on the letters.
 const stars = Array.from({ length: 90 }, (_, i) => {
   const rand = (n: number) => (Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1);
   return {
     x: Math.round(rand(i + 1) * 1440),
     y: Math.round(rand(i + 101) * 620),
-    r: rand(i + 201) > 0.85 ? 2.5 : 1.25,
+    r: rand(i + 201) > 0.85 ? 1.75 : 1,
   };
-});
+}).filter(({ x, y }) => y > 72 && !(x < 720 && y > 300 && y < 620));
 // Stars twinkle in three groups. Each group is one layer, so the browser only fades layers and never repaints the sky.
 const starLayers = ["star-a", "star-b", ""].map((cls, n) => ({ cls, stars: stars.filter((_, i) => i % 3 === n) }));
 

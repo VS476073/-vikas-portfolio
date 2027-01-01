@@ -16,6 +16,28 @@
   --muted-night: color-mix(in srgb, var(--dusk) 82%, var(--violet)); /* quiet text on violet */
   --line: color-mix(in srgb, var(--violet) 22%, var(--dusk));
   --line-night: color-mix(in srgb, var(--dusk) 28%, var(--violet));
+
+  /* Type scale, in line with published systems (Material 3, Primer, Bootstrap). Phone, laptop, big monitor. */
+  --size-headline: 36px;
+  --size-title: 28px;
+  --size-body: 16px;
+  --size-label: 14px;
+  --page: 1280px;
+}
+@media (min-width: 1024px) {
+  :root {
+    --size-headline: 48px;
+    --size-title: 32px;
+  }
+}
+@media (min-width: 1920px) {
+  :root {
+    --size-headline: 56px;
+    --size-title: 40px;
+    --size-body: 18px;
+    --size-label: 16px;
+    --page: 1440px;
+  }
 }
 
 @theme inline {
@@ -31,14 +53,15 @@
   --color-line: var(--line);
   --color-line-night: var(--line-night);
 
-  /* 3 sizes: 48 / 16 / 14px at 1440px wide. Headlines scale down to phones, and all three grow
-     with big monitors up to 72 / 20 / 18px at 2560px wide. */
+  /* 4 sizes, set on :root below. */
   --text-*: initial;
-  --text-headline: max(clamp(36px, 32.6px + 1.0715vw, 48px), min(72px, 48px + (100vw - 1440px) * 0.02143));
+  --text-headline: var(--size-headline);
   --text-headline--line-height: 1.1;
-  --text-body: clamp(16px, 16px + (100vw - 1440px) * 0.00358, 20px);
+  --text-title: var(--size-title);
+  --text-title--line-height: 1.2;
+  --text-body: var(--size-body);
   --text-body--line-height: 1.6;
-  --text-label: clamp(14px, 14px + (100vw - 1440px) * 0.00358, 18px);
+  --text-label: var(--size-label);
   --text-label--line-height: 1.5;
 
   /* 2 fonts */
@@ -76,7 +99,7 @@
 @layer components {
   .wrap {
     width: 100%;
-    max-width: clamp(1296px, 72vw, 1920px);
+    max-width: var(--page);
     margin-inline: auto;
     padding-inline: 24px;
   }
@@ -112,14 +135,6 @@
   .btn-icon {
     width: 48px;
     padding: 8px;
-  }
-  @media (min-width: 1920px) {
-    .btn {
-      min-height: 56px;
-    }
-    .btn-icon {
-      width: 56px;
-    }
   }
   .btn-cta {
     background: var(--orange);
@@ -171,16 +186,16 @@
   .btn-poster {
     justify-content: space-between;
     gap: 24px;
-    padding: 48px 24px;
+    padding: 32px 24px;
     border-radius: 24px;
-    font-size: var(--text-headline);
+    font-size: var(--text-title);
     line-height: 1.1;
     white-space: normal;
     text-align: left;
   }
   @media (min-width: 1024px) {
     .btn-poster {
-      padding: 48px;
+      padding: 32px 48px;
     }
   }
   .btn-poster:active {
