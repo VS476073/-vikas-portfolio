@@ -1,3 +1,4 @@
+import CtaBand from "../components/CtaBand";
 import Contact from "../components/Contact";
 import Experience from "../components/Experience";
 import Footer from "../components/Footer";
@@ -12,7 +13,7 @@ export default function Home() {
     <>
       <a
         href="#main"
-        className="sr-only z-[60] rounded-lg bg-ink px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-[60] rounded-[16px] bg-violet px-4 py-2 text-dusk focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to content
       </a>
@@ -22,6 +23,7 @@ export default function Home() {
         <TechMarquee />
         <Skills />
         <Projects />
+        <CtaBand />
         <Experience />
         <Contact />
       </main>

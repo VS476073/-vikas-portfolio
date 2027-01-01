@@ -1,8 +1,8 @@
 "use client";
 import { FormEvent, useState } from "react";
-import Image from "next/image";
-import { Mail, MapPin, Phone, Send } from "lucide-react";
+import { CircleAlert, Copy, MapPin, Phone, Send } from "lucide-react";
 import { profile } from "../data/portfolio";
+import Button from "./Button";
 import Reveal from "./Reveal";
 import SocialLinks from "./SocialLinks";
 
@@ -29,23 +29,27 @@ function validate(v: Values) {
 }
 
 const inputClass = (invalid: boolean) =>
-  `w-full rounded-xl border bg-bg px-4 py-3 text-base text-ink placeholder:text-muted/70 transition focus:border-brand-ink focus:outline-none focus:ring-2 focus:ring-brand-ink/30 ${
-    invalid ? "border-red-500" : "border-line"
+  `w-full rounded-[16px] border-2 bg-dusk-light px-4 py-2 text-label text-violet placeholder:text-muted transition-colors focus:border-violet focus:outline-none ${
+    invalid ? "border-violet" : "border-line"
   }`;
 
-const contactItems = [
-  { icon: Mail, label: "Email", value: profile.email, href: `mailto:${profile.email}` },
-  { icon: Phone, label: "Phone", value: profile.phone, href: profile.phoneHref },
-  { icon: MapPin, label: "Location", value: profile.location },
-];
+function FieldError({ id, text }: { id: string; text?: string }) {
+  return text ? (
+    <p id={id} role="alert" className="mt-2 flex items-center gap-2 text-label font-semibold">
+      <CircleAlert className="size-6 shrink-0" aria-hidden="true" />
+      {text}
+    </p>
+  ) : null;
+}
 
 export default function Contact() {
   const [values, setValues] = useState<Values>(empty);
   const [errors, setErrors] = useState<Partial<Values>>({});
-  const [opened, setOpened] = useState(false);
+  const [state, setState] = useState<"idle" | "success" | "error">("idle");
 
   const onChange = (field: Field, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
+    setState("idle");
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
@@ -55,6 +59,7 @@ export default function Contact() {
     const found = validate(values);
     setErrors(found);
     if (Object.keys(found).length) {
+      setState("error");
       const first = (Object.keys(found) as Field[])[0];
       document.getElementById(first)?.focus();
       return;
@@ -62,155 +67,117 @@ export default function Contact() {
     const subject = encodeURIComponent(values.subject);
     const body = encodeURIComponent(`${values.message}\n\n${values.name}\n${values.email}`);
     window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
-    setOpened(true);
+    setState("success");
+  };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+    } catch {
+      return false;
+    }
   };
 
   return (
-    <section id="contact" className="mx-auto max-w-[1240px] px-6 pb-24 lg:pb-28">
-      <div className="rounded-[32px] bg-brand p-6 text-white sm:p-10 lg:p-14">
-        <Reveal>
-          <h2 className="max-w-[640px] font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
-            Have a project in mind? Let&apos;s talk.
-          </h2>
-          <p className="mt-4 max-w-[520px] text-lg text-white/85">
-            Email is the best way to reach me. You can also find me on LinkedIn and GitHub.
-          </p>
+    <section id="contact" className="relative mt-12 bg-violet text-dusk">
+      {/* The same hills as the opening scene: night comes back for the last section. */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 96"
+        preserveAspectRatio="none"
+        className="absolute inset-x-0 bottom-full -mb-px h-12 w-full lg:h-24"
+      >
+        <path d="M0 64 C220 8 420 84 680 40 S1120 4 1440 64 V96 H0Z" fill="var(--violet)" />
+      </svg>
+      <div className="wrap grid gap-12 py-12 lg:grid-cols-2 lg:gap-24 lg:py-24">
+        <Reveal className="flex flex-col items-start gap-6 lg:gap-8">
+          <h2 className="font-display text-headline font-extrabold tracking-[-0.04em]">Let&apos;s talk</h2>
+          <p>Email is the best way to reach me. You can also find me on LinkedIn and GitHub.</p>
+          <ul className="flex flex-col gap-4 text-label">
+            <li>
+              <a className="break-all font-semibold underline underline-offset-8" href={`mailto:${profile.email}`}>
+                {profile.email}
+              </a>
+            </li>
+            <li>
+              <a className="flex items-center gap-2 underline-offset-8 hover:underline" href={profile.phoneHref}>
+                <Phone className="size-6 shrink-0" aria-hidden="true" />
+                {profile.phone}
+              </a>
+            </li>
+            <li className="flex items-center gap-2">
+              <MapPin className="size-6 shrink-0" aria-hidden="true" />
+              {profile.location}
+            </li>
+          </ul>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button icon={Copy} onPress={copyEmail} successLabel="Copied">
+              Copy email
+            </Button>
+            <SocialLinks />
+          </div>
+          <p className="text-label text-muted-night">{profile.availability}</p>
         </Reveal>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.1fr]">
-          <Reveal delay={0.1}>
-            <ul className="space-y-3">
-              {contactItems.map(({ icon: Icon, label, value, href }) => {
-                const inner = (
-                  <>
-                    <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white/15">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm text-white/75">{label}</span>
-                      <span className="block break-words font-semibold">{value}</span>
-                    </span>
-                  </>
-                );
-                return (
-                  <li key={label}>
-                    {href ? (
-                      <a
-                        href={href}
-                        className="flex items-center gap-4 rounded-2xl bg-white/10 p-4 transition hover:bg-white/20"
-                      >
-                        {inner}
-                      </a>
-                    ) : (
-                      <div className="flex items-center gap-4 rounded-2xl bg-white/10 p-4">{inner}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="mt-6 flex items-center gap-3 text-white">
-              <span className="text-sm text-white/80">Find me on</span>
-              <SocialLinks className="[&_a]:border-white/40 [&_a]:text-white [&_a:hover]:border-white [&_a:hover]:text-white [&_a:hover]:bg-white/15" />
-            </div>
-            <div className="mt-8 flex items-center gap-4 rounded-2xl bg-white/10 p-4">
-              <Image
-                src="/vikas-avatar.webp"
-                alt=""
-                width={64}
-                height={64}
-                className="size-16 shrink-0 rounded-full bg-white/20 object-cover"
+        <Reveal delay={0.1}>
+          <form
+            onSubmit={onSubmit}
+            noValidate
+            className="flex flex-col gap-6 rounded-[24px] bg-dusk p-6 text-violet lg:p-12"
+            aria-label="Contact form"
+          >
+            {fields.map((f) => (
+              <div key={f.id}>
+                <label htmlFor={f.id} className="mb-2 block text-label font-semibold">
+                  {f.label}
+                </label>
+                <input
+                  id={f.id}
+                  type={f.type ?? "text"}
+                  autoComplete={f.autoComplete}
+                  placeholder={f.placeholder}
+                  value={values[f.id]}
+                  onChange={(e) => onChange(f.id, e.target.value)}
+                  aria-required="true"
+                  aria-invalid={!!errors[f.id]}
+                  aria-describedby={errors[f.id] ? `${f.id}-error` : undefined}
+                  className={inputClass(!!errors[f.id])}
+                />
+                <FieldError id={`${f.id}-error`} text={errors[f.id]} />
+              </div>
+            ))}
+            <div>
+              <label htmlFor="message" className="mb-2 block text-label font-semibold">
+                Message
+              </label>
+              <textarea
+                id="message"
+                rows={4}
+                placeholder="Tell me about your project"
+                value={values.message}
+                onChange={(e) => onChange("message", e.target.value)}
+                aria-required="true"
+                aria-invalid={!!errors.message}
+                aria-describedby={errors.message ? "message-error" : undefined}
+                className={`${inputClass(!!errors.message)} block resize-none`}
               />
-              <div>
-                <p className="font-display text-lg font-bold">{profile.name}</p>
-                <p className="text-sm text-white/80">
-                  {profile.role} at {profile.company}
-                </p>
-                <p className="mt-1 flex items-center gap-2 text-sm">
-                  <span aria-hidden="true" className="size-2 rounded-full bg-emerald-400" />
-                  {profile.availability}
-                </p>
-              </div>
+              <FieldError id="message-error" text={errors.message} />
             </div>
-          </Reveal>
 
-          <Reveal delay={0.2}>
-            <form
-              onSubmit={onSubmit}
-              noValidate
-              className="rounded-3xl bg-bg p-6 text-ink shadow-2xl sm:p-8"
-              aria-label="Contact form"
-            >
-              <h3 className="font-display text-2xl font-bold">Send a message</h3>
-
-              {opened && (
-                <p role="status" className="mt-4 rounded-xl bg-soft p-4 text-sm leading-relaxed">
-                  Your email app should now be open with this message. Press send there to finish. If nothing
-                  opened, write to{" "}
-                  <a className="font-semibold underline" href={`mailto:${profile.email}`}>
-                    {profile.email}
-                  </a>
-                  .
-                </p>
-              )}
-
-              <div className="mt-5 space-y-4">
-                {fields.map((f) => (
-                  <div key={f.id}>
-                    <label htmlFor={f.id} className="mb-1.5 block text-sm font-semibold">
-                      {f.label} <span aria-hidden="true">*</span>
-                    </label>
-                    <input
-                      id={f.id}
-                      type={f.type ?? "text"}
-                      autoComplete={f.autoComplete}
-                      placeholder={f.placeholder}
-                      value={values[f.id]}
-                      onChange={(e) => onChange(f.id, e.target.value)}
-                      aria-required="true"
-                      aria-invalid={!!errors[f.id]}
-                      aria-describedby={errors[f.id] ? `${f.id}-error` : undefined}
-                      className={inputClass(!!errors[f.id])}
-                    />
-                    {errors[f.id] && (
-                      <p id={`${f.id}-error`} role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
-                        {errors[f.id]}
-                      </p>
-                    )}
-                  </div>
-                ))}
-                <div>
-                  <label htmlFor="message" className="mb-1.5 block text-sm font-semibold">
-                    Message <span aria-hidden="true">*</span>
-                  </label>
-                  <textarea
-                    id="message"
-                    rows={5}
-                    placeholder="Tell me about your project or idea..."
-                    value={values.message}
-                    onChange={(e) => onChange("message", e.target.value)}
-                    aria-required="true"
-                    aria-invalid={!!errors.message}
-                    aria-describedby={errors.message ? "message-error" : undefined}
-                    className={`${inputClass(!!errors.message)} resize-none`}
-                  />
-                  {errors.message && (
-                    <p id="message-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
-                      {errors.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="mt-6 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
-              >
-                <Send className="size-[18px]" aria-hidden="true" />
-                Open in email app
-              </button>
-            </form>
-          </Reveal>
-        </div>
+            <Button type="submit" variant="cta" icon={Send} state={state} successLabel="Opening email app" className="w-full">
+              Open in email app
+            </Button>
+            {state === "success" && (
+              <p role="status" className="text-label">
+                Press send in your email app to finish. If nothing opened, write to{" "}
+                <a className="break-all font-semibold underline" href={`mailto:${profile.email}`}>
+                  {profile.email}
+                </a>
+                .
+              </p>
+            )}
+          </form>
+        </Reveal>
       </div>
     </section>
   );

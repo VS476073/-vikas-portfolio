@@ -1,20 +1,10 @@
 import { ReactNode } from "react";
 import Reveal from "./Reveal";
 
-export default function SectionHeading({
-  title,
-  children,
-  className = "",
-}: {
-  title: string;
-  children?: ReactNode;
-  className?: string;
-}) {
+export default function SectionHeading({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <Reveal className={`mb-12 flex flex-wrap items-end justify-between gap-6 ${className}`}>
-      <h2 className="max-w-[720px] text-balance font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
-        {title}
-      </h2>
+    <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-6 lg:gap-8">
+      <h2 className="font-display text-headline font-extrabold tracking-[-0.04em]">{title}</h2>
       {children}
     </Reveal>
   );

@@ -1,6 +1,6 @@
 # Vikas Saini - Portfolio
 
-My personal portfolio website, built with Next.js 15, TypeScript, Tailwind CSS and Framer Motion.
+My personal portfolio website, built with Next.js 15, TypeScript, Tailwind CSS, Three.js, GSAP and Framer Motion.
 
 ## Run locally
 
@@ -27,7 +27,7 @@ All text lives in one file: `src/data/portfolio.ts`.
 | Projects and their filters | `projects`, `projectFilters` |
 | Experience and education timeline | `timeline` |
 
-The page is built from components in `src/components/` (`Hero`, `Skills`, `Projects`, `Experience`, `Contact`, `Header`, `Footer`). Colours for light and dark mode are defined once in `src/app/globals.css`.
+The page is built from components in `src/components/` (`Hero`, `Skills`, `Projects`, `Experience`, `Contact`, `Header`, `Footer`). Colours, text sizes and button states are defined once in `src/app/globals.css`. The design rules are in `CLAUDE.md`.
 
 ## Photo
 

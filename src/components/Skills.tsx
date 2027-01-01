@@ -5,50 +5,45 @@ import SectionHeading from "./SectionHeading";
 
 export default function Skills() {
   return (
-    <section id="skills" className="mx-auto max-w-[1240px] px-6 py-24 lg:py-28">
-      <SectionHeading title="What I can do for your team">
-        <p className="max-w-[380px] leading-relaxed text-muted">
+    <section id="skills" className="wrap py-12 lg:py-24">
+      <SectionHeading title="What I do">
+        <p className="max-w-[560px] text-muted">
           From database to deployment, I own features end to end and keep them running.
         </p>
       </SectionHeading>
 
-      <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid gap-4 lg:grid-cols-2 lg:gap-8">
         {skillGroups.map((group, i) => (
           <li key={group.label}>
-            <Reveal delay={i * 0.08} className="h-full">
-              <article className="group flex h-full min-h-[280px] flex-col md:min-h-[340px] justify-between gap-10 rounded-3xl bg-soft p-7 transition duration-300 hover:-translate-y-1.5 hover:bg-ink hover:text-bg">
-                <p className="font-display text-sm font-semibold text-muted transition-colors group-hover:text-bg/70">
-                  {group.label}
+            <Reveal delay={(i % 2) * 0.1} className="h-full">
+              <article className="group flex h-full flex-col gap-4 rounded-[24px] bg-dusk-light p-6 transition-colors duration-500 hover:bg-violet hover:text-dusk lg:p-12">
+                <h3 className="font-display text-body font-bold">{group.title}</h3>
+                <p className="text-label text-muted transition-colors duration-500 group-hover:text-muted-night">
+                  {group.blurb}
                 </p>
-                <div>
-                  <h3 className="font-display text-2xl font-bold leading-tight">{group.title}</h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-muted transition-colors group-hover:text-bg/80">
-                    {group.blurb}
-                  </p>
-                  <ul className="mt-5 flex flex-wrap gap-2">
-                    {group.skills.map((skill) => (
-                      <li
-                        key={skill.name}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-bg px-3 py-1.5 text-[13px] font-semibold text-ink ring-1 ring-line"
-                      >
-                        {skill.name}
-                        {skill.assessed && (
-                          <>
-                            <BadgeCheck className="size-3.5 text-brand-ink" aria-hidden="true" />
-                            <span className="sr-only">(LinkedIn Skill Assessment passed)</span>
-                          </>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <ul className="mt-auto flex flex-wrap gap-2 pt-4 lg:pt-8">
+                  {group.skills.map((skill) => (
+                    <li
+                      key={skill.name}
+                      className="inline-flex items-center gap-2 rounded-[16px] bg-dusk px-4 py-2 text-label font-medium text-violet"
+                    >
+                      {skill.name}
+                      {skill.assessed && (
+                        <>
+                          <BadgeCheck className="size-6" aria-hidden="true" />
+                          <span className="sr-only">(LinkedIn Skill Assessment passed)</span>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               </article>
             </Reveal>
           </li>
         ))}
       </ul>
-      <p className="mt-6 flex items-center gap-2 text-sm text-muted">
-        <BadgeCheck className="size-4 text-brand-ink" aria-hidden="true" />
+      <p className="mt-6 flex items-center gap-2 text-label text-muted">
+        <BadgeCheck className="size-6 shrink-0" aria-hidden="true" />
         Verified through LinkedIn Skill Assessments
       </p>
     </section>

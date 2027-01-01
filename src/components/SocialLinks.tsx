@@ -1,5 +1,7 @@
+"use client";
 import { Github, Linkedin } from "lucide-react";
 import { socials } from "../data/portfolio";
+import Button from "./Button";
 
 const icons = { GitHub: Github, LinkedIn: Linkedin } as const;
 
@@ -7,23 +9,13 @@ const icons = { GitHub: Github, LinkedIn: Linkedin } as const;
 export default function SocialLinks({ className = "" }: { className?: string }) {
   return (
     <ul className={`flex items-center gap-2 ${className}`}>
-      {socials.map(({ name, href }) => {
-        const Icon = icons[name];
-        return (
-          <li key={name}>
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${name} profile (opens in a new tab)`}
-              title={name}
-              className="grid size-11 place-items-center rounded-full border border-line text-ink transition hover:-translate-y-0.5 hover:border-brand-ink hover:text-brand-ink"
-            >
-              <Icon className="size-[18px]" aria-hidden="true" />
-            </a>
-          </li>
-        );
-      })}
+      {socials.map(({ name, href }) => (
+        <li key={name}>
+          <Button href={href} external iconOnly icon={icons[name]}>
+            {name} profile (opens in a new tab)
+          </Button>
+        </li>
+      ))}
     </ul>
   );
 }

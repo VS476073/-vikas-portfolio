@@ -2,23 +2,24 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { navItems, profile } from "../data/portfolio";
 import SocialLinks from "./SocialLinks";
-import ThemeToggle from "./ThemeToggle";
+import Button from "./Button";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
+  const [past, setPast] = useState(false); // the opening scene has scrolled away
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, restDelta: 0.001 });
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const hero = document.getElementById("home");
+    if (!hero) return;
+    const observer = new IntersectionObserver(([e]) => setPast(!e.isIntersecting), { rootMargin: "-80px 0px 0px 0px" });
+    observer.observe(hero);
+    return () => observer.disconnect();
   }, []);
 
   // Highlight the nav link of the section that is crossing the middle of the screen.
@@ -54,68 +55,51 @@ export default function Header() {
   }, [open]);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        open ? "border-b border-line bg-bg" : scrolled ? "border-b border-line bg-glass backdrop-blur-xl" : "border-b border-transparent"
-      }`}
-    >
+    <header data-open={open} data-past={past} className="site-header fixed inset-x-0 top-0 z-50">
       <motion.div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-[3px] origin-left bg-brand"
+        className="absolute inset-x-0 top-0 h-1 origin-left bg-current"
         style={{ scaleX: progress }}
       />
-      <div className="mx-auto flex h-[72px] max-w-[1240px] items-center justify-between gap-4 px-6">
-        <a href="#home" className="flex items-center gap-3 font-display text-lg font-bold" aria-label={`${profile.name}, back to top`}>
-          <Image
-            src="/vikas-avatar.webp"
-            alt=""
-            width={40}
-            height={40}
-            className="size-10 rounded-full bg-soft object-cover"
-          />
-          <span className="hidden sm:inline">{profile.name}</span>
+      <div className="wrap flex h-20 items-center justify-between gap-4">
+        <a href="#home" className="flex items-center gap-2 font-display text-label font-bold" aria-label={`${profile.name}, back to top`}>
+          <Image src="/vikas-avatar.webp" alt="" width={48} height={48} className="size-12 rounded-full bg-dusk object-cover" />
+          <span className="lg:hidden xl:inline">{profile.name}</span>
         </a>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" className="hidden items-center lg:flex">
           {navItems.map(({ id, label }) => (
             <a
               key={id}
               href={`#${id}`}
               aria-current={active === id ? "true" : undefined}
-              className={`relative rounded-full px-4 py-2 text-[15px] font-medium transition-colors ${
-                active === id ? "text-ink" : "text-muted hover:text-ink"
-              }`}
+              className="group relative px-4 py-2 text-label font-medium transition-transform active:scale-95"
             >
-              {active === id && (
-                <motion.span
-                  layoutId="nav-pill"
-                  className="absolute inset-0 -z-10 rounded-full bg-soft"
-                  transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                />
-              )}
               {label}
+              <span
+                aria-hidden="true"
+                className={`absolute inset-x-4 bottom-1 h-0.5 origin-left bg-current transition-transform duration-300 group-hover:scale-x-100 ${
+                  active === id ? "scale-x-100" : "scale-x-0"
+                }`}
+              />
             </a>
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
-          <SocialLinks className="hidden lg:flex" />
-          <ThemeToggle />
-          <a
-            href="#contact"
-            className="hidden h-11 items-center rounded-xl bg-ink px-5 text-sm font-semibold text-bg transition hover:-translate-y-0.5 sm:inline-flex"
-          >
+          <SocialLinks className="max-lg:hidden" />
+          <Button href="#contact" variant="cta" icon={ArrowRight} className="max-sm:hidden">
             Let&apos;s talk
-          </a>
+          </Button>
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-full border border-line md:hidden"
+            className="btn btn-quiet btn-icon lg:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+            {open ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -128,20 +112,20 @@ export default function Header() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
-            className="overflow-hidden md:hidden"
+            className="overflow-hidden lg:hidden"
           >
-            <nav aria-label="Mobile" className="mx-auto flex max-w-[1240px] flex-col gap-1 px-6 pb-6">
+            <nav aria-label="Mobile" className="wrap flex flex-col pb-6">
               {navItems.map(({ id, label }) => (
                 <a
                   key={id}
                   href={`#${id}`}
                   onClick={(e) => goTo(e, id)}
-                  className="rounded-xl px-4 py-3 text-lg font-semibold hover:bg-soft"
+                  className="border-b border-line py-4 font-display text-body font-bold transition-transform active:scale-[0.98]"
                 >
                   {label}
                 </a>
               ))}
-              <SocialLinks className="mt-3 px-4" />
+              <SocialLinks className="mt-6" />
             </nav>
           </motion.div>
         )}

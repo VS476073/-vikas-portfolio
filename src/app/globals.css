@@ -1,159 +1,305 @@
 @import "tailwindcss";
 
-/* Dark mode is driven by the `.dark` class on <html> (see ThemeProvider), not the OS setting alone. */
-@custom-variant dark (&:where(.dark, .dark *));
+/* The cinematic (pinned) hero only runs where motion is welcome and the screen is tall enough. */
+@custom-variant cine (@media (prefers-reduced-motion: no-preference) and (min-height: 600px));
 
-/* Design tokens. Components use these names (bg-soft, text-muted, ...) so both themes stay in sync.
-   Light (white) is the default theme. Dark mode is opt-in through the toggle. */
+/* ---------- Design system (rules: CLAUDE.md) ----------
+   3 brand colours. Everything else is a tint made by mixing them. */
 :root {
-  --bg: #ffffff;
-  --ink: #111113;
-  --muted: #55555c;
-  --soft: #f5f5f4;
-  --line: #e7e7e5;
-  --brand: #9f1d35; /* buttons, accents */
-  --brand-ink: #9f1d35; /* brand-coloured text on --bg */
-  --band: #f5f5f4; /* tinted section background */
-  --band-card: #ffffff;
-  --glass: rgba(255, 255, 255, 0.82);
-}
+  --dusk: #d5d6f0; /* 60%: page background */
+  --violet: #22104a; /* 30%: text, night sky, dark sections */
+  --orange: #ff7f2a; /* 10%: CTA buttons only */
 
-.dark {
-  --bg: #0b0b0c;
-  --ink: #f4f4f5;
-  --muted: #a1a1aa;
-  --soft: #151517;
-  --line: #27272a;
-  --brand: #c23a4f;
-  --brand-ink: #ff8fa0;
-  --band: #101012;
-  --band-card: #17171a;
-  --glass: rgba(11, 11, 12, 0.82);
+  --dusk-light: color-mix(in srgb, var(--dusk) 35%, white);
+  --violet-soft: color-mix(in srgb, var(--violet) 88%, var(--dusk));
+  --muted: color-mix(in srgb, var(--violet) 82%, var(--dusk)); /* quiet text on dusk */
+  --muted-night: color-mix(in srgb, var(--dusk) 82%, var(--violet)); /* quiet text on violet */
+  --line: color-mix(in srgb, var(--violet) 22%, var(--dusk));
+  --line-night: color-mix(in srgb, var(--dusk) 28%, var(--violet));
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-ink: var(--ink);
+  /* Tailwind's own colours and text sizes are switched off, so only the system can be used. */
+  --color-*: initial;
+  --color-dusk: var(--dusk);
+  --color-dusk-light: var(--dusk-light);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-orange: var(--orange);
   --color-muted: var(--muted);
-  --color-soft: var(--soft);
+  --color-muted-night: var(--muted-night);
   --color-line: var(--line);
-  --color-brand: var(--brand);
-  --color-brand-ink: var(--brand-ink);
-  --color-band: var(--band);
-  --color-band-card: var(--band-card);
-  --color-glass: var(--glass);
+  --color-line-night: var(--line-night);
+
+  /* 3 sizes: 124 / 30 / 26px at 1440px wide, scaling down to phones. */
+  --text-*: initial;
+  --text-headline: clamp(40px, min(18.6px + 7.32vw, 15svh), 124px);
+  --text-headline--line-height: 1;
+  --text-body: clamp(18px, 14.58px + 1.0715vw, 30px);
+  --text-body--line-height: 1.4;
+  --text-label: clamp(16px, 13.15px + 0.893vw, 26px);
+  --text-label--line-height: 1.4;
+
+  /* 2 fonts */
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-sora), var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-sora), system-ui, sans-serif;
 }
 
-html {
-  scroll-behavior: smooth;
-  color-scheme: light;
-}
-html.dark {
-  color-scheme: dark;
-}
-
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
-}
-
-/* Sections sit below the sticky header when reached through an anchor link. */
-section[id] {
-  scroll-margin-top: 80px;
-}
-
-:focus-visible {
-  outline: 2px solid var(--brand-ink);
-  outline-offset: 3px;
-  border-radius: 6px;
-}
-
-::selection {
-  background: var(--brand);
-  color: #fff;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--dusk);
+    color: var(--violet);
+    font-family: var(--font-inter), system-ui, sans-serif;
+    font-size: var(--text-body);
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  /* Sections sit below the fixed header when reached through an anchor link. */
+  section[id]:not(#home) {
+    scroll-margin-top: 48px;
+  }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+  ::selection {
+    background: var(--violet);
+    color: var(--dusk);
+  }
 }
 
-/* ---------- Motion ---------- */
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 24px;
+  }
+  @media (min-width: 1024px) {
+    .wrap {
+      padding-inline: 48px;
+    }
+  }
+
+  /* ---------- Buttons: hover, press and success, shared by every button ---------- */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 8px 24px;
+    border-radius: 16px;
+    font-size: var(--text-label);
+    line-height: 1.4;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1),
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s,
+      box-shadow 0.35s;
+  }
+  .btn-icon {
+    width: 56px;
+    padding: 8px;
+  }
+  .btn-cta {
+    background: var(--orange);
+    color: var(--violet);
+  }
+  .btn-solid {
+    background: var(--violet);
+    color: var(--dusk);
+  }
+  .btn-quiet {
+    border: 2px solid currentColor;
+  }
+  @media (hover: hover) {
+    .btn:hover {
+      transform: translateY(-4px);
+    }
+    .btn-cta:hover {
+      background: color-mix(in srgb, var(--orange) 84%, white);
+      box-shadow: 0 16px 32px -8px color-mix(in srgb, var(--orange) 60%, transparent);
+    }
+    .btn-solid:hover {
+      background: var(--violet-soft);
+      box-shadow: 0 16px 32px -8px color-mix(in srgb, var(--violet) 50%, transparent);
+    }
+    .btn-quiet:hover {
+      background: color-mix(in srgb, currentColor 14%, transparent);
+    }
+    .btn:hover .btn-glyph-idle {
+      transform: translateX(4px);
+    }
+    .btn-icon:hover .btn-glyph-idle {
+      transform: scale(1.15);
+    }
+  }
+  .btn:active {
+    transform: translateY(0) scale(0.95);
+    transition-duration: 0.08s;
+    box-shadow: none;
+  }
+  /* Poster-sized version of the same button */
+  .btn-poster {
+    justify-content: space-between;
+    gap: 24px;
+    padding: 48px 24px;
+    border-radius: 24px;
+    font-size: var(--text-headline);
+    line-height: 1;
+    white-space: normal;
+    text-align: left;
+  }
+  @media (min-width: 1024px) {
+    .btn-poster {
+      padding: 96px 48px;
+    }
+  }
+  .btn-poster:active {
+    transform: scale(0.98);
+  }
+  .btn-poster .btn-glyph,
+  .btn-poster .btn-glyph svg {
+    width: 0.8em !important;
+    height: 0.8em !important;
+  }
+  /* The icon swaps to a tick and a ring pulses out when the action has worked. */
+  .btn-glyph {
+    position: relative;
+    display: grid;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+  }
+  .btn-glyph > * {
+    grid-area: 1 / 1;
+    transition:
+      transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1),
+      opacity 0.2s;
+  }
+  .btn-glyph-done {
+    opacity: 0;
+    transform: scale(0.2) rotate(-60deg);
+  }
+  .btn[data-state="success"] .btn-glyph-idle {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  .btn[data-state="success"] .btn-glyph-done {
+    opacity: 1;
+    transform: none;
+  }
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    border: 3px solid currentColor;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .btn[data-state="success"]::after {
+    animation: btn-pulse 0.7s ease-out;
+  }
+  .btn[data-state="error"] {
+    animation: btn-shake 0.4s;
+  }
+
+  .glass {
+    background: linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--dusk) 40%, transparent),
+      color-mix(in srgb, var(--dusk) 12%, transparent)
+    );
+    border: 1px solid color-mix(in srgb, var(--dusk) 60%, transparent);
+    backdrop-filter: blur(16px);
+  }
+  .star-a {
+    animation: twinkle 4s ease-in-out infinite;
+  }
+  .star-b {
+    animation: twinkle 6s ease-in-out -2s infinite;
+  }
+  .animate-marquee {
+    animation: marquee 32s linear infinite;
+  }
+  .marquee:hover .animate-marquee {
+    animation-play-state: paused;
+  }
+}
+
+/* The header sits on the night sky first, then on the day sky. NightToDay sets data-sky on <html>. */
+.site-header {
+  color: var(--dusk);
+  transition:
+    color 0.4s,
+    background-color 0.4s;
+}
+html[data-sky="day"] .site-header,
+.site-header[data-open="true"] {
+  color: var(--violet);
+}
+.site-header[data-past="true"] {
+  background: color-mix(in srgb, var(--dusk) 94%, transparent);
+  backdrop-filter: blur(16px);
+}
+html .site-header[data-open="true"] {
+  background: var(--dusk);
+}
+
+@keyframes btn-pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.25, 1.5);
+  }
+}
+@keyframes btn-shake {
+  25% {
+    transform: translateX(-8px);
+  }
+  50% {
+    transform: translateX(8px);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+}
 @keyframes marquee {
   to {
     transform: translateX(-50%);
   }
 }
-@keyframes spin-slow {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
+@keyframes twinkle {
   50% {
-    transform: translateY(-10px);
+    opacity: 0.3;
   }
-}
-@keyframes ping-soft {
-  0% {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-@keyframes sheen {
-  to {
-    background-position: 200% 0;
-  }
-}
-
-.animate-marquee {
-  animation: marquee 32s linear infinite;
-}
-.marquee:hover .animate-marquee {
-  animation-play-state: paused;
-}
-.animate-spin-slow {
-  animation: spin-slow 16s linear infinite;
-}
-.animate-float {
-  animation: float 5s ease-in-out infinite;
-}
-.animate-ping-soft {
-  animation: ping-soft 1.6s ease-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-marquee,
-  .animate-spin-slow,
-  .animate-float,
-  .animate-ping-soft {
-    animation: none !important;
-  }
   *,
   *::before,
   *::after {
+    animation: none !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--line);
-  border-radius: 4px;
 }

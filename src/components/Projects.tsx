@@ -1,73 +1,65 @@
 "use client";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Github } from "lucide-react";
-import { Project, ProjectCategory, projectFilters, projects } from "../data/portfolio";
+import { Camera, Github, Landmark, LayoutGrid, School, type LucideIcon } from "lucide-react";
+import { Project, projectFilters, projects } from "../data/portfolio";
+import Button from "./Button";
 import SectionHeading from "./SectionHeading";
 
-const categoryStyle: Record<ProjectCategory, { label: string; art: string; tint: string }> = {
-  work: { label: "Work", art: "bg-brand", tint: "bg-rose-200" },
-  personal: { label: "Personal", art: "bg-blue-600", tint: "bg-blue-200" },
-  college: { label: "College", art: "bg-amber-600", tint: "bg-amber-200" },
-};
+const art: Record<number, LucideIcon> = { 1: Camera, 2: LayoutGrid, 3: School, 4: Landmark };
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const style = categoryStyle[project.category];
+function ProjectCard({ project, index, featured }: { project: Project; index: number; featured: boolean }) {
+  const Icon = art[project.id] ?? LayoutGrid;
   return (
     <motion.li
       layout
-      initial={{ opacity: 0, scale: 0.94 }}
+      initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.94 }}
-      transition={{ duration: 0.35, delay: index * 0.06 }}
-      whileHover={{ y: -8 }}
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.4, delay: index * 0.06 }}
+      className={featured ? "lg:col-span-full" : ""}
     >
-      <article className="flex h-full flex-col overflow-hidden rounded-3xl bg-band-card text-ink shadow-sm ring-1 ring-line">
-        {/* Abstract browser illustration: decorative only. */}
-        <div aria-hidden="true" className={`relative h-[170px] overflow-hidden ${style.art}`}>
-          <span className="absolute left-5 top-4 z-10 rounded-full bg-black/25 px-3 py-1 text-xs font-semibold text-white">
-            {style.label}
+      <article
+        className={`group grid h-full overflow-hidden rounded-[24px] bg-dusk-light ${
+          featured ? "lg:grid-cols-2" : "grid-rows-[auto_1fr]"
+        }`}
+      >
+        {/* Decorative sky panel: the moon slides behind the glass tile on hover. */}
+        <div
+          aria-hidden="true"
+          className={`relative grid h-48 place-items-center overflow-hidden bg-violet lg:h-64 ${featured ? "lg:h-full" : ""}`}
+        >
+          <span className="size-48 [grid-area:1/1] -translate-x-16 -translate-y-8 rounded-full bg-dusk/40 transition-transform duration-700 ease-out group-hover:translate-x-16 group-hover:translate-y-8" />
+          <span className="glass relative grid size-32 [grid-area:1/1] place-items-center rounded-[24px] text-dusk transition-transform duration-700 ease-out group-hover:-rotate-6 group-hover:scale-110">
+            <Icon className="size-12" strokeWidth={1.5} />
           </span>
-          <div className="absolute inset-x-8 bottom-[-18px] top-[60px] rounded-t-xl bg-white/95 p-3 shadow-2xl">
-            <div className="flex gap-1.5">
-              <span className="size-2 rounded-full bg-[#ff6159]" />
-              <span className="size-2 rounded-full bg-[#ffbd2e]" />
-              <span className="size-2 rounded-full bg-[#28c941]" />
-            </div>
-            <div className="mt-3 h-2.5 w-1/2 rounded bg-slate-200" />
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              <div className={`h-14 rounded-lg ${style.tint}`} />
-              <div className="h-14 rounded-lg bg-slate-100" />
-              <div className="h-14 rounded-lg bg-slate-100" />
-            </div>
-          </div>
         </div>
 
-        <div className="flex flex-1 flex-col p-7">
-          <p className="text-sm text-muted">
-            <span className="sr-only">{style.label}. </span>
-            {project.period}
-          </p>
-          <h3 className="mt-2 font-display text-2xl font-bold">{project.title}</h3>
-          <p className="mt-3 text-[15px] leading-relaxed text-muted">{project.description}</p>
-          <ul className="mt-5 flex flex-wrap gap-2">
+        <div className="flex flex-col gap-4 p-6 lg:p-12">
+          <div>
+            <h3 className="font-display text-body font-bold">{project.title}</h3>
+            <p className="text-label text-muted">{project.period}</p>
+          </div>
+          <p>{project.description}</p>
+          <ul className="flex flex-wrap gap-2">
             {project.tech.map((t) => (
-              <li key={t} className="rounded-full bg-soft px-3 py-1 text-[13px] font-medium">
+              <li key={t} className="rounded-[16px] bg-dusk px-4 py-2 text-label font-medium">
                 {t}
               </li>
             ))}
           </ul>
           {project.github && (
-            <a
+            <Button
               href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex h-11 items-center gap-2 self-start rounded-xl bg-soft px-4 text-sm font-semibold transition hover:bg-ink hover:text-bg"
+              external
+              variant="solid"
+              icon={Github}
+              successLabel="Opened"
+              className="mt-auto self-start"
             >
-              <Github className="size-4" aria-hidden="true" />
               View code
-              <span className="sr-only">for {project.title} on GitHub (opens in a new tab)</span>
-            </a>
+              <span className="sr-only"> for {project.title} on GitHub (opens in a new tab)</span>
+            </Button>
           )}
         </div>
       </article>
@@ -80,34 +72,29 @@ export default function Projects() {
   const visible = projects.filter((p) => filter === "all" || p.category === filter);
 
   return (
-    <section id="projects" className="bg-band text-ink">
-      <div className="mx-auto max-w-[1240px] px-6 py-24 lg:py-28">
-        <SectionHeading title="Featured projects">
-          <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-2">
-            {projectFilters.map((f) => (
-              <button
-                key={f.key}
-                type="button"
-                aria-pressed={filter === f.key}
-                onClick={() => setFilter(f.key)}
-                className={`h-11 rounded-full px-5 text-sm font-semibold transition ${
-                  filter === f.key ? "bg-ink text-bg" : "bg-bg ring-1 ring-line hover:bg-soft"
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        </SectionHeading>
+    <section id="projects" className="wrap py-12 lg:py-24">
+      <SectionHeading title="Projects">
+        <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-2">
+          {projectFilters.map((f) => (
+            <Button
+              key={f.key}
+              pressed={filter === f.key}
+              variant={filter === f.key ? "solid" : "quiet"}
+              onPress={() => setFilter(f.key)}
+            >
+              {f.label}
+            </Button>
+          ))}
+        </div>
+      </SectionHeading>
 
-        <motion.ul layout className="grid gap-6 md:grid-cols-2">
-          <AnimatePresence mode="popLayout">
-            {visible.map((p, i) => (
-              <ProjectCard key={p.id} project={p} index={i} />
-            ))}
-          </AnimatePresence>
-        </motion.ul>
-      </div>
+      <motion.ul layout className="grid gap-4 lg:grid-cols-2 lg:gap-8">
+        <AnimatePresence mode="popLayout">
+          {visible.map((p, i) => (
+            <ProjectCard key={p.id} project={p} index={i} featured={p.category === "work" || visible.length === 1 || (filter === "all" && i === visible.length - 1)} />
+          ))}
+        </AnimatePresence>
+      </motion.ul>
     </section>
   );
 }

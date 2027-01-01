@@ -9,7 +9,7 @@ export const profile = {
   phone: "+91 9105078188",
   phoneHref: "tel:+919105078188",
   intro:
-    "I'm Vikas, a web developer at Spraxa Solutions with 5+ years of C#, .NET, React, Node.js and Azure experience.",
+    "A web developer at Spraxa Solutions with 5+ years of C#, .NET, React, Node.js and Azure experience.",
   availability: "Available for new opportunities",
   startedYear: 2021,
 };
@@ -120,9 +120,9 @@ export const projects: Project[] = [
     id: 2,
     title: "Portfolio Website",
     period: "Personal project",
-    description: "This website, with animated sections, a dark mode and a responsive layout.",
+    description: "This website, with a 3D glass card, a night-to-day scroll scene and a responsive layout.",
     github: "https://github.com/VS476073/-vikas-portfolio",
-    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
+    tech: ["Next.js", "TypeScript", "Three.js", "GSAP", "Tailwind CSS"],
     category: "personal",
   },
   {
